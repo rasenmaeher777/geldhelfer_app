@@ -1,4 +1,4 @@
-import type { MarketData } from '../market.svelte';
+import type { MarketData } from '../marketData';
 import { roundHalfAway } from '../money';
 import type { AppData, AssetClass, Holding, NetWorthSnapshot, Tx } from '../types';
 import { accountBalance } from './common';
