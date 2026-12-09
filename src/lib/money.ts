@@ -75,7 +75,8 @@ export function parseAmount(input: string | null | undefined, format: NumberForm
     fracPart = fracPart.slice(0, 2);
     let cents = Number(intPart) * 100 + Number(fracPart);
     if (Number(extra[0]) >= 5) cents += 1;
-    return negative ? -cents : cents;
+    if (!Number.isSafeInteger(cents)) return null;
+    return negative && cents !== 0 ? -cents : cents;
   }
   const cents = Number(intPart) * 100 + Number(fracPart.padEnd(2, '0'));
   if (!Number.isSafeInteger(cents)) return null;
@@ -110,10 +111,11 @@ export function centsToInput(cents: Cents | null | undefined): string {
 const pctFmt = new Intl.NumberFormat('de-DE', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 1 });
 export function formatPercent(ratio: number | null | undefined, digits?: number): string {
   if (ratio == null || !Number.isFinite(ratio)) return '–';
-  if (digits != null) {
-    return new Intl.NumberFormat('de-DE', { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(ratio);
-  }
-  return pctFmt.format(ratio);
+  const out = digits != null
+    ? new Intl.NumberFormat('de-DE', { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(ratio)
+    : pctFmt.format(ratio);
+  // Typografisches Minus wie bei Geldbeträgen; „-0 %“ vermeiden
+  return out.replace(/^-(0(,0+)?\s?%)$/, '$1').replace('-', '−');
 }
 
 export function formatNumber(n: number, digits = 2): string {

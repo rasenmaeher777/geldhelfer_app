@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../components/TableScroll.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import Icon from '../components/Icon.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -36,12 +37,12 @@
       {:else if b.type === 'note'}<div class="notice">{b.text}</div>
       {:else if b.type === 'list'}<ul>{#each b.items as it (it)}<li>{it}</li>{/each}</ul>
       {:else if b.type === 'table'}
-        <div class="table-wrap card flat"><table class="table">
+        <TableScroll label="Tabelle" class="card flat"><table class="table">
           <thead><tr>{#each b.head as h (h)}<th>{h}</th>{/each}</tr></thead>
           <tbody>{#each b.rows as r, ri (ri)}<tr>{#each r as c, ci (ci)}<td>{c}</td>{/each}</tr>{/each}</tbody>
-        </table></div>
+        </table></TableScroll>
       {:else if b.type === 'forms'}
-        <div class="grid cols-2">
+        <div class="grid cols-2 forms">
           {#each b.items as f (f.name)}
             <section class="card form">
               <h3>{f.name}</h3>
@@ -86,11 +87,15 @@
   .art h2 { margin-top: var(--s-4); }
   .art p, .art li { line-height: 1.65; }
   .art ul { margin: 0; padding-left: 1.2em; }
-  .flat { padding: 0; }
+  .art :global(.table-wrap.flat) { padding: 0; }
   .form h3 { margin-bottom: var(--s-3); }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--s-3); margin: 0; font-size: 0.92rem; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px var(--s-3); margin: 0; font-size: 0.92rem; }
   dt { color: var(--text-3); font-weight: 550; }
-  dd { margin: 0; }
+  dd { margin: 0; overflow-wrap: break-word; hyphens: auto; }
+  /* Neben der Seitenleiste ist bis 1100 px nur Platz für eine Spalte */
+  @media (max-width: 1099px) { .forms { grid-template-columns: minmax(0, 1fr); } }
+  .form { container-type: inline-size; }
+  @container (max-width: 300px) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: 6px; } }
   .notes { font-size: 0.88rem; color: var(--text-2); margin-top: var(--s-3) !important; }
   .search { position: relative; display: block; margin-bottom: var(--s-4); }
   .search :global(svg) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../../components/TableScroll.svelte';
   import type { ParsedCsv } from '../../lib/csv/parser';
   import type { MappingOptions } from '../../lib/csv/importer';
   import { DATE_FORMATS } from '../../lib/dates';
@@ -45,14 +46,14 @@
   <section class="card stack">
     <h2>Vorschau der Datei</h2>
     <p class="muted m0">{info}</p>
-    <div class="table-wrap">
+    <TableScroll label="Vorschau der ersten Zeilen">
       <table class="table preview">
         <thead><tr>{#each parsed.headers as h, i (i)}<th>{h || `Spalte ${i + 1}`}</th>{/each}</tr></thead>
         <tbody>
           {#each sample as row, ri (ri)}<tr>{#each parsed.headers as _, ci (ci)}<td>{row[ci] ?? ''}</td>{/each}</tr>{/each}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
     <p class="disclaimer">Diese Vorschau existiert nur im Arbeitsspeicher deines Geräts.</p>
   </section>
 

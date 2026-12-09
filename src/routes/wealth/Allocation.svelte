@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import Chart, { type ChartTheme } from '../../components/Chart.svelte';
   import AmountInput from '../../components/AmountInput.svelte';
@@ -45,14 +46,14 @@
   {#if !total}
     <div class="card"><EmptyState icon="budget" title="Noch keine Depotwerte" text="Lege im Reiter „Depot“ Positionen an, um Ist- und Zielaufteilung zu vergleichen." /></div>
   {:else}
-    <div class="grid cols-2">
+    <div class="grid cols-2 alloc">
       <section class="card">
         <h2>Ist (außen) vs. Ziel (innen)</h2>
         <Chart {build} height={300} label="Ringdiagramm: aktuelle Aufteilung nach Anlageklasse im Vergleich zur Zielaufteilung" />
       </section>
       <section class="card">
         <h2>Abweichung</h2>
-        <table class="table">
+        <TableScroll label="Abweichung je Anlageklasse"><table class="table">
           <thead><tr><th>Klasse</th><th class="r">Ist</th><th class="r">Ziel</th><th class="r">Wert</th></tr></thead>
           <tbody>
             {#each ASSET_CLASSES.filter((c) => cur[c.value] > 0 || (db.settings.targetAllocation[c.value] ?? 0) > 0) as c (c.value)}
@@ -66,7 +67,7 @@
               </tr>
             {/each}
           </tbody>
-        </table>
+        </table></TableScroll>
       </section>
     </div>
   {/if}
@@ -100,4 +101,5 @@
   .m0 { margin: 0; }
   .narrow { max-width: 280px; }
   .rb { padding: var(--s-2) 0; }
+  @media (max-width: 1099px) { .alloc { grid-template-columns: minmax(0, 1fr); } }
 </style>

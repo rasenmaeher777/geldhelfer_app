@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../components/TableScroll.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import Icon from '../components/Icon.svelte';
   import Amount from '../components/Amount.svelte';
@@ -93,7 +94,7 @@
       {#if group.list.length}
         <section class="card">
           <h2>{group.title}</h2>
-          <div class="table-wrap">
+          <TableScroll label={group.title}>
             <table class="table">
               <thead><tr><th>Name</th><th class="hide-sm">Intervall</th><th class="r">Betrag</th><th class="r">pro Monat</th></tr></thead>
               <tbody>
@@ -110,7 +111,7 @@
                 {/each}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
       {/if}
     {/each}
@@ -126,8 +127,10 @@
   .tags { gap: 6px; margin-top: 4px; }
   .clickable { cursor: pointer; }
   .clickable:hover { background: var(--surface-2); }
-  .inactive { opacity: 0.55; }
-  .link { all: unset; cursor: pointer; font-weight: 550; }
+  /* Inaktiv: gedämpft, aber mit ausreichendem Kontrast (keine Transparenz) */
+  .inactive td, .inactive .link, .inactive :global(.amount) { color: var(--text-3); }
+  .inactive :global(.amount) { text-decoration: line-through; }
+  .link { all: unset; cursor: pointer; font-weight: 550; display: inline-flex; align-items: center; min-height: 32px; overflow-wrap: anywhere; }
   .link:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
   .d-block { display: block; }
   @media (max-width: 600px) { .hide-sm { display: none; } }

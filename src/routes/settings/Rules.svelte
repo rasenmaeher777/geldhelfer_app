@@ -66,7 +66,7 @@
           <button class="item grow" onclick={() => { editing = r; open = true; }}>
             <strong>{r.keyword}</strong>
             <small class="muted"> in {fieldLabel[r.field]}{#if r.amountOp && r.amountCents != null}, Betrag {r.amountOp === 'gt' ? '>' : '<'} {formatCents(r.amountCents)}{/if}</small>
-            <span class="row tags"><CategoryDot id={r.categoryId} />{#if r.label}<span class="chip">{r.label}</span>{/if}</span>
+            <span class="row tags"><CategoryDot id={r.categoryId} wrap />{#if r.label}<span class="chip wrap">{r.label}</span>{/if}</span>
           </button>
           <span class="arrows">
             <button class="btn ghost icon" aria-label="Regel {r.keyword} nach oben" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="chevron-up" size={18} /></button>
@@ -87,8 +87,10 @@
   .grip { color: var(--text-3); cursor: grab; }
   @media (max-width: 767px) { .grip { display: none; } }
   .pos { color: var(--text-3); width: 2em; text-align: right; font-size: 0.85rem; }
-  .item { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+  .item { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
   .item:focus-visible { outline: 2px solid var(--accent); border-radius: 8px; }
   .tags { gap: 6px; margin-top: 2px; }
-  .arrows { display: flex; }
+  .arrows { display: flex; flex: none; }
+  /* Handy: Pfeile untereinander, damit Suchwort und Kategorie Platz haben */
+  @media (max-width: 480px) { .arrows { flex-direction: column; } .pos { width: auto; } }
 </style>

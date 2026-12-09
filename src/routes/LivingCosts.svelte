@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../components/TableScroll.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import Amount from '../components/Amount.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -37,7 +38,7 @@
     </EmptyState></div>
   {:else}
     <section class="card">
-      <div class="table-wrap">
+      <TableScroll label="Lebenshaltung je Kategorie">
         <table class="table">
           <thead><tr><th>Kategorie</th><th>Art</th><th class="r">Ø/Monat</th><th class="r">Anteil</th><th class="r">Trend</th></tr></thead>
           <tbody>
@@ -56,7 +57,7 @@
           </tbody>
           <tfoot><tr><th colspan="2">Summe</th><th class="r"><Amount cents={r.living} colored={false} /></th><th class="r">100 %</th><th></th></tr></tfoot>
         </table>
-      </div>
+      </TableScroll>
       <p class="disclaimer">Trend: Veränderung gegenüber den {db.settings.monthsWindow} Monaten davor (▲ teurer, ▼ günstiger).</p>
     </section>
   {/if}

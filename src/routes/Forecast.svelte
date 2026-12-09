@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import PageHeader from '../components/PageHeader.svelte';
   import Amount from '../components/Amount.svelte';
@@ -82,7 +83,7 @@
       {/if}
       {#each year.hints as h (h)}<div class="notice warn">{h}.</div>{/each}
       <Chart {build} height={300} label="Liniendiagramm: erwarteter Kontostand der nächsten 12 Monate" />
-      <div class="table-wrap">
+      <TableScroll label="Prognose je Monat">
         <table class="table">
           <thead><tr><th>Monat</th><th class="r">Einnahmen</th><th class="r">Fixkosten</th><th class="r">Variabel</th><th class="r">Sparen</th><th class="r">Kontostand</th></tr></thead>
           <tbody>
@@ -98,7 +99,7 @@
             {/each}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p class="disclaimer">Annahme: Einnahmen und Fixkosten laut deinen Verträgen, variable Ausgaben = Ø der letzten {db.settings.monthsWindow} Monate. Startwert ist der erwartete Stand der Girokonten am Monatsende.</p>
     </section>
   </div>

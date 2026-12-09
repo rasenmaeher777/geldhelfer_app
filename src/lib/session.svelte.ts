@@ -43,11 +43,23 @@ export async function startSession(): Promise<void> {
   window.addEventListener('online', () => (app.online = true));
   window.addEventListener('offline', () => (app.online = false));
 
-  if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
+  const params = new URLSearchParams(location.search);
+  if (import.meta.env.DEV && params.has('demo')) {
     // Nur im Entwicklungsmodus: lokaler Demo-Speicher ohne Firebase (wird im Produktions-Build entfernt).
     app.demo = true;
     remote = new MemoryRemote();
     app.user = { uid: 'demo', email: 'demo@localhost' };
+    if (params.has('seed')) {
+      // ?demo&seed: Tresor mit Beispieldaten sofort geöffnet (für Layout-Tests); ?demo&seed=empty: leerer Tresor
+      const { demoData } = await import('./demo/demoData');
+      const created = await createVault(`demo-${crypto.randomUUID()}`, { iterations: 100_000 });
+      await remote.saveVault(created.meta);
+      vaultMeta = created.meta;
+      const seeded = params.get('seed') === 'empty' ? null : demoData();
+      if (seeded) await new Repository(remote, created.keys).saveAll(seeded);
+      await open(created.keys);
+      return;
+    }
     app.phase = 'setup';
     return;
   }

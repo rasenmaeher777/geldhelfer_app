@@ -103,8 +103,10 @@ Voraussetzung: **Node 22** oder neuer.
 npm install
 npm run icons    # erzeugt PWA-Icons aus public/icon.svg (bereits erzeugt im Repo)
 npm run dev      # Entwicklungsserver, http://localhost:5173/geldhelfer/
-npm test         # Vitest
-npm run check    # svelte-check + TypeScript
+npm test         # Vitest: Rechen- und Logiktests
+npm run test:e2e # Playwright: Layout-, Darstellungs- und Barrierefreiheitstests im Browser
+npm run test:all # beides
+npm run check    # svelte-check + TypeScript (App, Skripte, E2E-Tests)
 npm run build    # Produktions-Build nach dist/
 npm run preview  # Build lokal ansehen (inkl. Service Worker)
 npm run market   # Marktdaten lokal abrufen (siehe 8.)
@@ -112,6 +114,33 @@ npm run market   # Marktdaten lokal abrufen (siehe 8.)
 
 **Demo-Modus ohne Firebase:** `npm run dev` und dann `http://localhost:5173/geldhelfer/?demo` öffnen. Der Tresor liegt dann nur
 im Arbeitsspeicher und ist nach dem Neuladen weg. Der Demo-Modus existiert nur im Entwicklungsserver, nicht im Build.
+Mit `?demo&seed` startet er direkt mit erfundenen Beispieldaten (`src/lib/demo/demoData.ts`, bewusst mit langen Namen und
+Grenzfällen), mit `?demo&seed=empty` mit einem leeren, entsperrten Tresor.
+
+### Tests
+
+**Rechentests (`tests/`, Vitest):**
+
+- `calc-reference.test.ts`: Referenzfälle, von Hand nachgerechnet (Rechenweg steht im Kommentar). Dazu gehören Lebenshaltung,
+  Sparquote, Monatsende- und Jahresprognose, Vorabpauschale mit und ohne Kirchensteuer, Entnahme- und Sparpläne,
+  Rebalancing und Nettovermögen.
+- `invariants.test.ts`: Zufallstests mit festem Startwert, also reproduzierbar. Sie prüfen Eigenschaften, die immer gelten
+  müssen, z. B. dass die Summe der Zeilen die Gesamtsumme ergibt, Rebalancing genau die Sparrate verteilt und Parsen und
+  Formatieren verlustfrei sind.
+- `precision.test.ts`: Cent-Genauigkeit, Rundung, Zahlen- und Datumsformate, Schaltjahre und Sommerzeit.
+
+**Layouttests (`e2e/`, Playwright):** Sie laufen gegen den Demo-Modus auf fünf Geräten: 320 px (iPhone SE), 390 px
+(iPhone), 768 px (Tablet), 1280 px (Laptop) und 1920 px im Dunkelmodus.
+
+- `layout.spec.ts` prüft jede Ansicht, auch mit leerem Tresor, sowie Einrichten und Entsperren. Untersucht werden aus dem Bild
+  ragende Elemente, abgeschnittener Text, Überlappungen, zu kleine Tippflächen und Schrift, Diagrammbreiten, Barrierefreiheit
+  (axe, WCAG 2.2 AA) und JavaScript-Fehler.
+- `responsive.spec.ts` verändert die Fensterbreite stufenlos von 320 bis 1920 px und prüft Navigation, Spaltenzahl,
+  Diagramme, Dialoge (auf dem Handy als Bottom Sheet), Dunkelmodus, Tastaturbedienung und die Rechner-Ergebnisse in der
+  Oberfläche.
+- Playwright nutzt nur sein eigenes Chromium (einmalig `npx playwright install chromium`), nie das installierte
+  Google Chrome, und lokal höchstens 2 Browser gleichzeitig. Screenshots aller Ansichten landen in `e2e/.shots/<gerät>/`, der
+  Bericht in `e2e/.report/` (`npx playwright show-report e2e/.report`).
 
 **Niemals echte Kontoauszüge ins Projekt legen.** `.gitignore` schließt `*.csv` (außer den erfundenen Test-Dateien in `tests/fixtures/`),
 `*.geldhelfer-backup` und `.env*` aus.
@@ -189,7 +218,7 @@ Weitere Härtung: strikte Content-Security-Policy, kein `{@html}` mit Nutzerdate
   20.000 Schreibvorgänge pro Tag – für drei Personen mehr als genug.
 - **Datenquellen tauschen:** Alles steckt in `scripts/fetch-market-data.mjs`. Wechselkurse kommen von der Frankfurter API
   (EZB-Referenzkurse), Fallback ist die EZB-XML-Datei. Das Ausgabeformat von `market.json` muss gleich bleiben.
-- **Abhängigkeiten aktualisieren:** `npm outdated`, dann `npm update`; danach `npm run check && npm test && npm run build`.
+- **Abhängigkeiten aktualisieren:** `npm outdated`, dann `npm update`; danach `npm run check && npm run test:all && npm run build`.
 
 ## 9. Haftungsausschluss
 

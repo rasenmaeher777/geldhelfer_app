@@ -126,13 +126,14 @@
     <ul class="list">
       {#each list as t (t.id)}
         {@const c = categoryById(db, t.categoryId)}
+        {@const meta = `${formatDate(t.date)} · ${c?.name ?? 'Unkategorisiert'}${db.accounts.length > 1 ? ` · ${accountName(db, t.accountId)}` : ''}${t.note ? ` · ${t.note}` : ''}`}
         <li class="tx" class:sel={selected.has(t.id)}>
-          <input type="checkbox" checked={selected.has(t.id)} onchange={() => toggle(t.id)} aria-label="Buchung auswählen" />
+          <label class="pick"><input type="checkbox" checked={selected.has(t.id)} onchange={() => toggle(t.id)} aria-label="Buchung auswählen" /></label>
           <button class="item" onclick={() => edit(t)}>
             <span class="dot" style:background={c?.color ?? 'var(--text-3)'}></span>
             <span class="grow main">
-              <span class="title">{t.label || c?.name || 'Ohne Bezeichnung'}</span>
-              <small class="muted">{formatDate(t.date)} · {c?.name ?? 'Unkategorisiert'}{#if db.accounts.length > 1} · {accountName(db, t.accountId)}{/if}{#if t.note} · {t.note}{/if}</small>
+              <span class="title" title={t.label || c?.name || 'Ohne Bezeichnung'}>{t.label || c?.name || 'Ohne Bezeichnung'}</span>
+              <small class="muted" title={meta}>{meta}</small>
             </span>
             <Amount cents={t.amount} />
           </button>
@@ -160,6 +161,9 @@
   .item { all: unset; box-sizing: border-box; flex: 1; display: flex; align-items: center; gap: var(--s-3); min-height: 56px; cursor: pointer; min-width: 0; }
   .item:focus-visible { outline: 2px solid var(--accent); border-radius: 8px; }
   .main { display: flex; flex-direction: column; min-width: 0; }
-  .title { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .title { font-weight: 550; overflow-wrap: break-word; hyphens: auto; }
   .main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Schmale Handys: Metazeile darf zweizeilig werden */
+  @media (max-width: 420px) { .main small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; } }
+  .pick { display: grid; place-items: center; width: 32px; min-height: 44px; flex: none; cursor: pointer; }
 </style>

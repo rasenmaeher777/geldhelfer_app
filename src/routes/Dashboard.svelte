@@ -132,7 +132,7 @@
   a.kpi-card:hover { border-color: var(--text-3); }
   .main { border-top: 3px solid var(--accent); }
   .split { display: flex; gap: var(--s-4); flex-wrap: wrap; color: var(--text-2); font-size: 0.9rem; }
-  .more { display: inline-flex; align-items: center; gap: 2px; color: var(--text-2); font-size: 0.85rem; margin-top: auto; text-decoration: none; }
+  .more { display: inline-flex; align-items: center; gap: 2px; color: var(--text-2); font-size: 0.85rem; margin-top: auto; text-decoration: none; min-height: 32px; align-self: flex-start; }
   .m0 { margin: 0; }
   .self-start { align-self: flex-start; }
 </style>

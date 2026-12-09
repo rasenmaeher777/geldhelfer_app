@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import Chart, { type ChartTheme } from '../../components/Chart.svelte';
   import Amount from '../../components/Amount.svelte';
@@ -51,10 +52,10 @@
   {/if}
   <section class="card stack">
     <div class="row between"><h2 class="m0">Monatliche Schnappschüsse</h2><button class="btn small" onclick={refresh}>Aktuellen Monat neu erfassen</button></div>
-    <div class="table-wrap"><table class="table">
+    <TableScroll label="Nettovermögen je Monat"><table class="table">
       <thead><tr><th>Monat</th><th class="r">Vermögen</th><th class="r">Verbindlichkeiten</th><th class="r">Netto</th></tr></thead>
       <tbody>{#each [...snaps].reverse() as s (s.month)}<tr><td>{formatMonth(s.month)}</td><td class="r"><Amount cents={s.assetsCents} colored={false} /></td><td class="r"><Amount cents={s.liabilitiesCents} colored={false} /></td><td class="r"><strong><Amount cents={s.netWorthCents} colored={false} /></strong></td></tr>{/each}</tbody>
-    </table></div>
+    </table></TableScroll>
   </section>
 </div>
 

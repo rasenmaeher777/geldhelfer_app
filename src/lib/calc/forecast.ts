@@ -1,6 +1,6 @@
 import { addMonths, daysInMonth, monthOf, monthName, parseMonth, type IsoDate, type MonthKey } from '../dates';
 import type { Category, FixedCost, Tx } from '../types';
-import { categoryTypes, expenseKind, isDueInMonth, isFixedActive } from './common';
+import { categoryTypes, expenseKind, isPaidInMonth } from './common';
 
 export interface MonthEndInput {
   today: IsoDate;
@@ -35,13 +35,13 @@ const signed = (f: FixedCost) => (f.direction === 'income' ? f.amountCents : -f.
  */
 export function forecastMonthEnd(input: MonthEndInput): MonthEndResult {
   const month = monthOf(input.today);
-  const { m } = parseMonth(month);
   const day = Number(input.today.slice(8, 10));
   const dim = daysInMonth(month);
   const restDays = dim - day;
   const pending: PendingItem[] = [];
   for (const f of input.fixedCosts) {
-    if (!isFixedActive(f, input.today) || !isDueInMonth(f, m)) continue;
+    // Fälligkeit nach dem Vertragsende (z. B. Kündigung zum 15., fällig am 20.) zählt nicht mehr
+    if (!isPaidInMonth(f, month)) continue;
     if (f.accountId && !input.accountIds.has(f.accountId)) continue;
     const due = Math.min(f.dueDay, dim);
     if (due > day) pending.push({ id: f.id, name: f.name, day: due, amount: signed(f) });
@@ -108,12 +108,10 @@ export function forecastYear(input: YearInput): YearResult {
   let balance = input.startBalance;
   for (let i = 0; i < n; i++) {
     const month = addMonths(input.startMonth, i);
-    const { m } = parseMonth(month);
-    const firstDay = `${month}-01`;
     let income = 0, fixed = 0, saving = 0;
     const big: YearRow['big'] = [];
     for (const f of input.fixedCosts) {
-      if (!isFixedActive(f, firstDay) || !isDueInMonth(f, m)) continue;
+      if (!isPaidInMonth(f, month)) continue;
       if (f.direction === 'income') { income += f.amountCents; continue; }
       const t = f.categoryId ? types.get(f.categoryId) : undefined;
       if (t === 'saving') saving += f.amountCents;

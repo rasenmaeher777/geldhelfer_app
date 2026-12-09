@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TableScroll from '../../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import AmountInput from '../../components/AmountInput.svelte';
   import PercentInput from '../../components/PercentInput.svelte';
@@ -63,11 +64,13 @@
     <div class="notice">Rendite-Szenarien sind <strong>Annahmen, keine Prognosen</strong>. Tatsächliche Renditen schwanken stark; Kosten und Steuern sind nicht berücksichtigt. Verzinsung monatlich (Zinssatz ÷ 12), Einzahlung jeweils am Monatsende.</div>
   </section>
   <section class="card"><Chart {build} height={320} label="Liniendiagramm: Sparplan-Entwicklung in drei Szenarien plus Einzahlungssumme" /></section>
-  <section class="card table-wrap">
+  <section class="card">
+    <TableScroll label="Ergebnisse je Szenario">
     <table class="table">
       <thead><tr><th>Szenario</th><th class="r">Endwert nominal</th><th class="r">real (inflationsbereinigt)</th><th class="r">Einzahlungen</th><th class="r">Ertrag</th></tr></thead>
       <tbody>{#each runs as r (r.k)}{@const e = r.pts.at(-1)!}<tr><td>{r.l} ({(s[r.k] * 100).toLocaleString('de-DE')} %)</td><td class="r num">{formatCents(e.nominal, { whole: true })}</td><td class="r num">{formatCents(e.real, { whole: true })}</td><td class="r num">{formatCents(e.contributions, { whole: true })}</td><td class="r num">{formatCents(e.nominal - e.contributions, { whole: true })}</td></tr>{/each}</tbody>
     </table>
+    </TableScroll>
   </section>
 </div>
 

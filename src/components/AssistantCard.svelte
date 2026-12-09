@@ -42,7 +42,7 @@
     <ol class="list steps">
       {#each steps as s (s.id)}
         <li class="step" data-status={s.status}>
-          <span class="st" aria-label={statusLabel[s.status]}><Icon name={statusIcon[s.status]} size={14} /></span>
+          <span class="st" role="img" aria-label={statusLabel[s.status]}><Icon name={statusIcon[s.status]} size={14} /></span>
           <span class="grow">
             <a href={href(`/knowledge/${s.article}`)}>{s.title}</a>
             <small class="muted d-block">{statusLabel[s.status]}{s.manual ? ' (manuell)' : ''}</small>
@@ -64,7 +64,8 @@
   .step { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-2) 0; }
   .st { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); flex: none; }
   .step[data-status='done'] .st { background: var(--accent); color: var(--on-accent); }
-  .step[data-status='na'] { opacity: 0.6; }
+  .step[data-status='na'] a { color: var(--text-2); }
+  .step .grow { min-width: 0; hyphens: auto; }
   .d-block { display: block; }
   .disclaimer { margin: 0; }
 </style>

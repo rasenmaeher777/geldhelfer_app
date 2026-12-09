@@ -10,3 +10,8 @@ dev-dist/
 !tests/fixtures/*.csv
 *.geldhelfer-backup
 .env*
+
+# Playwright (Layout-Tests)
+e2e/.results/
+e2e/.report/
+e2e/.shots/

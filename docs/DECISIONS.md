@@ -76,10 +76,24 @@ Stand: Dezember 2026. Diese Datei dokumentiert alle Entscheidungen, die der Auft
 
 ## Barrierefreiheit und Darstellung
 
-- Automatisch geprüft (Headless-Chrome-Skript, nicht Teil des Repos): jedes Eingabefeld hat ein Label, jede Schaltfläche einen Namen, jede Seite genau eine `h1`, kein horizontales Scrollen bei 375 px.
+- Automatisch geprüft mit Playwright (`e2e/`, siehe README → Tests) auf fünf Bildschirmgrößen mit axe (WCAG 2.2 AA) und einer eigenen Layoutprüfung (`auditLayout` in `e2e/utils.ts`). Weil `body` `overflow-x: hidden` setzt, wird nicht nur die Seitenbreite gemessen, sondern die Position jedes Elements.
+- Scrollbare Tabellen stecken in `TableScroll` (fokussierbare, benannte Region), damit sie auch per Tastatur scrollbar sind.
+- Inaktive Fixkosten werden mit `--text-3` gedämpft statt mit Transparenz (Transparenz unterschritt den AA-Kontrast).
+- Tippflächen in Listen sind mindestens 32 px hoch (Ankreuzfelder über ein umschließendes Label, Links in Tabellen, „mehr“-Links).
+- Globale Eingabefeld-Stile nutzen `:where()` (niedrige Spezifität), damit Komponenten sie überschreiben können. Vorher überdeckte das Lupen-Symbol den Text in Suchfeldern.
+- Überschriften und lange Namen dürfen umbrechen (`overflow-wrap`, `hyphens: auto`). Lange Kategorien in Regel-Chips brechen um, Buchungs-Metazeilen werden auf dem Handy nach zwei Zeilen mit „…“ und Tooltip gekürzt.
+- Zweispaltige Raster mit Tabellen oder Definitionslisten (Aufteilung, Anlageformen) bleiben neben der Seitenleiste bis 1100 px einspaltig.
 - `--text-3` wurde für WCAG-AA-Kontrast nachgedunkelt (hell `#6E6E69` ≈ 4,8:1, dunkel `#8E8E88` ≈ 5,4:1).
 - Schaltflächen dürfen auf schmalen Bildschirmen umbrechen (lange Beschriftungen wie „Neuen Wiederherstellungsschlüssel erzeugen“).
 - Diagramme haben ein beschreibendes `aria-label` am umgebenden Element; die Werte stehen zusätzlich in Tabellen.
+
+## Korrekturen aus den Rechentests
+
+- **Gleicher Tag, mehrere Kontostände:** Der zuletzt erfasste gilt. Vorher entschied zufällig die ID.
+- **Vertragsende vor Fälligkeit:** Ein Vertrag mit `endDate` vor dem Fälligkeitstag des Monats wird in Monatsende- und Jahresprognose nicht mehr gezählt (`isPaidInMonth`).
+- **Entnahmeplan ohne Kapital** liefert 0 Monate statt einer Endlosrechnung.
+- **Eingabe „-0,001“** ergibt 0 statt −0. Negative Prozente und Achsenwerte nutzen das typografische Minus (−); „−0 %“ wird als „0 %“ angezeigt.
+- **Budget:** Ein Limit von 0 € zeigt keine negative Restsumme mehr; ein genau ausgeschöpftes Limit heißt „Limit ausgeschöpft“ statt „0,00 € über dem Limit“.
 
 ## Bewusst offen gelassen
 

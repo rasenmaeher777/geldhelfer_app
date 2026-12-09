@@ -57,7 +57,8 @@ export function withdrawalPlan(i: WithdrawalInput): WithdrawalResult {
   const r = i.rate / 12;
   const maxMonths = (i.maxYears ?? 100) * 12;
   let cap = i.capital, w = i.monthly, total = 0;
-  const points = [{ year: 0, capital: Math.round(cap) }];
+  const points = [{ year: 0, capital: Math.round(Math.max(0, cap)) }];
+  if (cap <= 0.5) return { months: 0, points, totalWithdrawn: 0 };
   for (let m = 1; m <= maxMonths; m++) {
     const take = Math.min(cap, w); // Entnahme am Monatsanfang
     cap -= take; total += take;

@@ -146,7 +146,8 @@
     {/if}
     <ul class="list">
       {#each budgetRows as r (r.c.id)}
-        {@const pct = r.limit ? r.spent / r.limit : 0}
+        {@const pct = r.limit ? r.spent / r.limit : r.spent > 0 ? 1 : 0}
+        {@const over = r.limit != null && r.spent > r.limit}
         <li class="brow">
           <div class="row between">
             <span class="row name"><span class="dot" style:background={r.c.color}></span>{r.c.name}</span>
@@ -156,8 +157,8 @@
             </span>
           </div>
           {#if r.limit != null}
-            <div class="progress" class:over={pct >= 1} role="progressbar" aria-valuenow={Math.round(pct * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="{r.c.name}: {formatPercent(pct)} des Limits"><div style:width="{Math.min(1, pct) * 100}%"></div></div>
-            <small class:negative={pct >= 1} class="muted">{pct >= 1 ? `${formatCents(r.spent - r.limit)} über dem Limit` : `noch ${formatCents(r.limit - r.spent)} frei`}</small>
+            <div class="progress" class:over role="progressbar" aria-valuenow={Math.min(100, Math.round(pct * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="{r.c.name}: {r.limit ? formatPercent(pct) : '–'} des Limits"><div style:width="{Math.min(1, Math.max(0, pct)) * 100}%"></div></div>
+            <small class:negative={over} class="muted">{over ? `${formatCents(r.spent - r.limit)} über dem Limit` : r.spent === r.limit ? 'Limit ausgeschöpft' : `noch ${formatCents(r.limit - r.spent)} frei`}</small>
           {/if}
           <label class="limit"><span class="sr-only">Limit {r.c.name}</span>
             <input class="num" inputmode="decimal" placeholder="Limit €" value={r.limit != null ? centsToInput(r.limit) : ''} onchange={(e) => setLimit(r.c.id, (e.currentTarget as HTMLInputElement).value)} />
