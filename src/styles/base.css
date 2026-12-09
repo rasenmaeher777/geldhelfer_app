@@ -15,14 +15,17 @@ html, body {
 
 body { min-height: 100dvh; overflow-x: hidden; overflow-wrap: break-word; }
 
-/* Statusleisten-Abdeckung (iOS-Web-App, black-translucent): Inhalt, der unter die Statusleiste
-   scrollt, würde sonst vom System weichgezeichnet. Eine deckende Fläche in der Safe Area verhindert das. */
-body::before {
-  content: '';
-  position: fixed; z-index: 40; top: 0; left: 0; right: 0;
-  height: env(safe-area-inset-top);
-  background: var(--bg);
-  pointer-events: none;
+/* iOS-Web-App: Unschärfe unter der Statusleiste verhindern. iOS lässt sie weg, wenn am oberen Rand
+   ein festes, voll deckendes Element liegt, das mind. 8 px unter die Statusleiste reicht.
+   --top-cap = Höhe dieser Leiste; im normalen Browser-Tab (Safe Area 0) ist sie 0 → nichts ändert sich. */
+:root { --top-cap: calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100)); }
+@media (display-mode: standalone) and (max-width: 767px) {
+  :root { --top-cap: calc(env(safe-area-inset-top) + 12px); }
+}
+.top-cap {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  height: var(--top-cap);
+  background: var(--bg); /* deckend: keine Transparenz, kein backdrop-filter, kein pointer-events: none */
 }
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: break-word; hyphens: auto; }

@@ -81,8 +81,8 @@
   .topbar {
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between;
-    padding: env(safe-area-inset-top) var(--s-2) 0 var(--s-4);
-    min-height: calc(52px + env(safe-area-inset-top));
+    padding: var(--top-cap) var(--s-2) 0 var(--s-4); /* Kopf unter die deckende Top-Leiste schieben */
+    min-height: calc(52px + var(--top-cap));
     background: var(--bg); /* deckend – kein Verschwimmen unter der Statusleiste */
     border-bottom: 1px solid var(--border);
   }

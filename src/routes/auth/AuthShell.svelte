@@ -16,7 +16,7 @@
 <style>
   .auth {
     min-height: 100dvh; display: grid; place-items: center; grid-template-columns: minmax(0, 1fr);
-    padding: calc(var(--s-6) + env(safe-area-inset-top)) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
+    padding: calc(var(--s-6) + var(--top-cap)) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
     outline: none;
   }
   .panel { width: min(420px, 100%); display: flex; flex-direction: column; gap: var(--s-4); }

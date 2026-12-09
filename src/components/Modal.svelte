@@ -33,7 +33,7 @@
     width: min(560px, calc(100vw - 32px)); max-height: min(88dvh, 900px);
   }
   dialog.wide { width: min(880px, calc(100vw - 32px)); }
-  dialog::backdrop { background: var(--scrim); }
+  dialog::backdrop { background: var(--scrim); top: var(--top-cap); } /* Abdunkelung beginnt unterhalb der deckenden Top-Leiste */
   dialog[open] { animation: pop var(--duration) ease-out; }
   .sheet { display: flex; flex-direction: column; max-height: inherit; }
   header { display: flex; align-items: center; justify-content: space-between; padding: var(--s-4) var(--s-4) var(--s-2) var(--s-5); }

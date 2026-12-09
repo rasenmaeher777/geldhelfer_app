@@ -151,7 +151,7 @@
   .search { position: relative; display: block; }
   .search :global(svg) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
   .search input { padding-left: 38px; }
-  .bulk { margin-bottom: var(--s-4); position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 5; padding: var(--s-3) var(--s-4); }
+  .bulk { margin-bottom: var(--s-4); position: sticky; top: calc(56px + var(--top-cap)); z-index: 5; padding: var(--s-3) var(--s-4); }
   @media (min-width: 768px) { .bulk { top: var(--s-4); } }
   .bulk-cat { min-width: 180px; }
   .head { padding-bottom: var(--s-2); border-bottom: 1px solid var(--border); }

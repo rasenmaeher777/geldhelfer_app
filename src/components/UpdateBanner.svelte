@@ -23,7 +23,7 @@
 
 <style>
   .banner {
-    position: fixed; z-index: 60; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    position: fixed; z-index: 60; top: calc(8px + var(--top-cap)); left: 50%; transform: translateX(-50%);
     display: flex; gap: var(--s-2); align-items: center; padding: 6px 6px 6px 16px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.12);
     font-weight: 600; font-size: 0.9rem; white-space: nowrap;
