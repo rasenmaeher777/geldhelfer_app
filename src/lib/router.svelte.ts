@@ -29,6 +29,12 @@ export function navigate(path: string): void {
   location.hash = '#' + path;
 }
 
+/** Ohne Verlaufseintrag zur Übersicht zurück (z. B. beim Sperren, damit keine Ansicht stehen bleibt). */
+export function resetRoute(): void {
+  if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search);
+  parse();
+}
+
 export const href = (path: string) => '#' + path;
 
 export function isActive(prefix: string): boolean {

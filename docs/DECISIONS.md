@@ -34,7 +34,7 @@ Stand: Dezember 2026. Diese Datei dokumentiert alle Entscheidungen, die der Auft
 
 - **Demo-Modus nur in der Entwicklung:** `npm run dev` + `?demo` startet einen In-Memory-Tresor ohne Firebase (zum Ausprobieren der Oberfläche). Der Code wird im Produktions-Build über `import.meta.env.DEV` vollständig entfernt.
 - **Nicht konfiguriertes Firebase:** Enthält `src/config/firebase.ts` noch Platzhalter, zeigt die App einen Hinweis statt eines kaputten Logins.
-- **Auto-Sperre:** Prüfung alle 10 Sekunden + bei `visibilitychange`. Beim Sperren werden `db` auf leere Standardwerte gesetzt und die `Repository`-Instanz (hält die Schlüssel) verworfen. Der Hash-Pfad wird zurückgesetzt, damit nach dem Entsperren die Übersicht erscheint.
+- **Auto-Sperre:** Prüfung alle 10 Sekunden + bei `visibilitychange`. Beim Sperren werden `db` auf leere Standardwerte gesetzt und die `Repository`-Instanz (hält die Schlüssel) verworfen. Der Hash-Pfad wird per `resetRoute()` ohne Verlaufseintrag zurückgesetzt (und der Router-Zustand neu gelesen, da `replaceState` kein `hashchange` auslöst), damit nach dem Entsperren die Übersicht erscheint.
 - **Backup-Import / Alle Daten löschen** sperren anschließend den Tresor und laden die Vault-Metadaten neu (nach einem Import gilt die Passphrase des Backups).
 - `ALLOWED_UIDS`-Prüfung: Ist die UID nicht erlaubt, wird sofort abgemeldet und ein Hinweis angezeigt.
 
@@ -51,3 +51,39 @@ Stand: Dezember 2026. Diese Datei dokumentiert alle Entscheidungen, die der Auft
 
 - CSP exakt wie vorgegeben. Firebase-Login per E-Mail/Passwort und Firestore (WebChannel über `firestore.googleapis.com`) kommen mit der Liste aus; es wird kein Popup/Redirect-Login genutzt (`frame-src` bleibt trotzdem wie vorgegeben gesetzt). Die Auth-Initialisierung erfolgt mit `initializeAuth` **ohne** `popupRedirectResolver`, damit kein iframe zu `*.firebaseapp.com` geladen wird.
 - Der Service Worker cacht nur gleich-originige Dateien; Firebase-Anfragen gehen an fremde Origins und werden von Workbox nicht angefasst.
+
+## Berechnungen (Planung)
+
+- **Lebenshaltungskosten** = Fixkosten (aus Verträgen, auf Monat umgerechnet) + variable Ausgaben (Ø der letzten Monate, Fenster einstellbar). Buchungen, die einem Vertrag zugeordnet sind, zählen **nicht** zusätzlich als variabel (keine Doppelzählung). Verträge ohne Kategorie bekommen einen eigenen Schlüssel, damit sie nicht mit unkategorisierten Buchungen kollidieren.
+- **Unkategorisierte Ausgaben** zählen als variabel (lieber zu vorsichtig als zu optimistisch).
+- **Kategorien vom Typ „Sparen“** (Sparplan, Dauerauftrag aufs Tagesgeld) zählen nicht zur Lebenshaltung – weder als Vertrag noch als Buchung.
+- **Sparquote** = (Einnahmen − fixe − variable Ausgaben) ÷ Einnahmen des Monats. Buchungen in Kategorien vom Typ „Sparen“ und „Umbuchung“ zählen nicht als Ausgabe; ohne Einnahmen wird keine Quote angezeigt.
+- **Monatsende-Prognose:** Kontostand + noch fällige Verträge − restliche variable Ausgaben, wobei die restlichen variablen Ausgaben = max(0, min(Tagesrate × Resttage, Ø-Variabel − bereits ausgegeben)).
+- **12-Monats-Prognose:** Sparziel-Raten können optional als Abfluss vom Girokonto gerechnet werden (Schalter). Jahres-/Quartalszahlungen erscheinen im Fälligkeitsmonat; Monate mit negativem Stand werden hervorgehoben.
+- **Assistent „Nächster Schritt“:** Statuswerte offen/erledigt/nicht relevant/später. „Später“ bedeutet: Voraussetzungen (die ersten drei Schritte: teure Schulden, Notgroschen, mittelfristige Rücklagen) sind noch nicht erfüllt – der Investitions-Schritt wird erst danach aktiv. Manuelle Häkchen liegen in `settings.checklist`.
+- **Fixkosten-Vorschläge** aus der Wiederkehr-Erkennung liegen verschlüsselt im zusätzlichen Dokument `suggestions` (verworfene Vorschläge bleiben verworfen).
+- **Nettovermögen:** Jedes Konto mit negativem Saldo (z. B. Kreditkarte, Dispo, Kredit als negativer Stand) zählt als Verbindlichkeit, positive Salden plus Depotwert als Vermögen.
+- **Schnappschüsse:** Beim ersten Öffnen der Übersicht in einem Monat wird automatisch ein Nettovermögen-Schnappschuss gespeichert (manuell aktualisierbar unter Vermögen → Verlauf). Rückwirkende Schnappschüsse für vergangene Monate werden nicht berechnet.
+
+## Vermögen und Rechner
+
+- **Marktdaten-Skript** ohne Abhängigkeiten (eingebautes `fetch`). Alpha Vantage `GLOBAL_QUOTE` liefert keine Währung; sie wird aus dem Börsensuffix geraten (`.DE`, `.PA`, … → EUR, `.L` → GBP, sonst USD) und kann in der Watchlist als `SYMBOL:WÄHRUNG` überschrieben werden. Symbole werden im Log nicht ausgegeben (Watchlist ist privat). Bei Limit (`Note`/`Information`) bricht das Skript ab und behält alle bisherigen Kurse.
+- **Kurswahl:** Liegen Markt- und manueller Kurs vor, gewinnt der jüngere. Fremdwährungen werden über EZB-Referenzkurse umgerechnet; fehlt der Kurs, zählt die Position nicht zum Depotwert und wird markiert.
+- **Rebalancing** verteilt nur die nächste Sparrate (Käufe): zuerst werden Untergewichtungen gefüllt, ein Rest wird nach Zielgewichten verteilt; reicht die Rate nicht, proportional zu den Lücken. Verbleibende Übergewichte werden nur als Info gezeigt.
+- **Simulationen:** monatliche Verzinsung mit r/12, Einzahlung am Monatsende, Entnahme am Monatsanfang. „Real“ = nominal ÷ (1 + Inflation)^Jahre. Szenarien kommen aus `config.json` und können pro Nutzer überschrieben werden (`settings.scenarios`, verschlüsselt).
+- **Vorabpauschale:** Basisertrag = Wert Jahresanfang × Basiszins × 0,7; begrenzt auf Wertzuwachs + Ausschüttungen, minus Ausschüttungen; danach Teilfreistellung, Sparerpauschbetrag, Abgeltungsteuer + Soli. Mit Kirchensteuer wird die Abgeltungsteuer als Ertrag ÷ (4 + KiSt-Satz) berechnet. Vereinfachung: kein unterjähriger Kauf (Zwölftelung), keine Verlustverrechnung.
+- Typen und Standardwerte für `market.json`/`config.json` liegen in `src/lib/marketData.ts` (ohne Svelte-Runes), damit Berechnungen ohne Svelte testbar sind.
+
+## Barrierefreiheit und Darstellung
+
+- Automatisch geprüft (Headless-Chrome-Skript, nicht Teil des Repos): jedes Eingabefeld hat ein Label, jede Schaltfläche einen Namen, jede Seite genau eine `h1`, kein horizontales Scrollen bei 375 px.
+- `--text-3` wurde für WCAG-AA-Kontrast nachgedunkelt (hell `#6E6E69` ≈ 4,8:1, dunkel `#8E8E88` ≈ 5,4:1).
+- Schaltflächen dürfen auf schmalen Bildschirmen umbrechen (lange Beschriftungen wie „Neuen Wiederherstellungsschlüssel erzeugen“).
+- Diagramme haben ein beschreibendes `aria-label` am umgebenden Element; die Werte stehen zusätzlich in Tabellen.
+
+## Bewusst offen gelassen
+
+- **Kein Ende-zu-Ende-Test gegen echtes Firebase** – ohne Projektwerte nicht möglich. Die CSP ist für E-Mail/Passwort-Login und Firestore ausgelegt; nach dem Eintragen der Werte einmal mit `npm run preview` prüfen (Browser-Konsole auf CSP-Fehler achten).
+- Keine Mehrgeräte-Konfliktauflösung (letzte Schreibung gewinnt, wie vorgegeben).
+- Keine automatische Kontostand-Synchronisation mit Banken (bewusst: nur CSV, kein FinTS/PSD2).
+- Screenshots in der README sind Platzhalter (es sollen keine echten Daten ins Repo).

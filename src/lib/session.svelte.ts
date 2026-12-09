@@ -9,6 +9,7 @@ import type { MonthKey } from './dates';
 import { emptyData } from './store/defaults';
 import { MemoryRemote, type RemoteStore } from './store/remote';
 import { Repository } from './store/repository';
+import { resetRoute } from './router.svelte';
 import type { AppData, SingleDocName, Tx } from './types';
 
 export type Phase = 'init' | 'unconfigured' | 'signedOut' | 'notAllowed' | 'loadingVault' | 'setup' | 'locked' | 'opening' | 'unlocked' | 'error';
@@ -181,7 +182,7 @@ export function lock(): void {
   repo = null;
   assignData(emptyData());
   if (app.phase === 'unlocked' || app.phase === 'opening') app.phase = vaultMeta ? 'locked' : app.phase;
-  if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search);
+  resetRoute();
 }
 
 /** HMAC mit dem macKey des entsperrten Tresors. */
