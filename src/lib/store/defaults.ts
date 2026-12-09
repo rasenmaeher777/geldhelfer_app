@@ -81,6 +81,7 @@ export function emptyData(): AppData {
     balances: { entries: [], snapshots: [] },
     importProfiles: [],
     dedupe: { hashes: [] },
+    suggestions: [],
     months: {},
   };
 }

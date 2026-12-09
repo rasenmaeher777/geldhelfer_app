@@ -78,6 +78,23 @@ export interface FixedCost {
   noticePeriod: string;
   note: string;
   active: boolean;
+  /** HMAC der Gegenpartei, falls aus einem Vorschlag übernommen (kein Klartext) */
+  sourceKey?: string;
+}
+
+/** Vorschlag aus der Wiederkehr-Erkennung – enthält keinen Klartext der Gegenpartei. */
+export interface FixedSuggestion {
+  key: string;
+  interval: Interval;
+  amountCents: number;
+  direction: 'expense' | 'income';
+  dueDay: number;
+  dueMonth: number;
+  categoryId: string | null;
+  label: string;
+  accountId: string | null;
+  count: number;
+  lastDate: IsoDate;
 }
 
 export interface BudgetsDoc {
@@ -182,12 +199,13 @@ export interface AppData {
   balances: BalancesDoc;
   importProfiles: ImportProfile[];
   dedupe: DedupeDoc;
+  suggestions: FixedSuggestion[];
   months: Record<MonthKey, Tx[]>;
 }
 
 export const SINGLE_DOCS = [
   'settings', 'categories', 'rules', 'accounts', 'fixedCosts', 'budgets',
-  'goals', 'holdings', 'balances', 'importProfiles', 'dedupe',
+  'goals', 'holdings', 'balances', 'importProfiles', 'dedupe', 'suggestions',
 ] as const;
 export type SingleDocName = (typeof SINGLE_DOCS)[number];
 

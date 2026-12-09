@@ -184,6 +184,12 @@ export function lock(): void {
   if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search);
 }
 
+/** HMAC mit dem macKey des entsperrten Tresors. */
+export function mac(message: string): Promise<string> {
+  if (!repo) return Promise.reject(new Error('Tresor gesperrt'));
+  return repo.mac(message);
+}
+
 /* ------------------------------------------------------------------ Speichern */
 
 function track(p: Promise<unknown>): void {
@@ -223,7 +229,8 @@ export function upsertTx(list: Tx[]): void {
   const touched = new Set<MonthKey>();
   for (const tx of list) {
     const m = tx.date.slice(0, 7);
-    const arr = (db.months[m] ??= []);
+    if (!db.months[m]) db.months[m] = [];
+    const arr = db.months[m]!; // Proxy verwenden, nicht das zugewiesene Roh-Array
     const i = arr.findIndex((t) => t.id === tx.id);
     if (i >= 0) arr[i] = tx; else arr.push(tx);
     arr.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

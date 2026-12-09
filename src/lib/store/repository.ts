@@ -1,4 +1,4 @@
-import { docIdFor } from '../crypto/hmac';
+import { docIdFor, hmacHex } from '../crypto/hmac';
 import type { DerivedKeys } from '../crypto/kdf';
 import { decryptDoc, encryptDoc } from '../crypto/vault';
 import type { MonthKey } from '../dates';
@@ -20,6 +20,11 @@ export class Repository {
   private queues = new Map<string, Promise<void>>();
 
   constructor(private remote: RemoteStore, private keys: DerivedKeys) {}
+
+  /** HMAC-Prüfwert (hex) – z. B. für Duplikatschutz, ohne den Klartext zu speichern. */
+  mac(message: string): Promise<string> {
+    return hmacHex(this.keys.macKey, message);
+  }
 
   async idFor(name: string): Promise<string> {
     let id = this.ids.get(name);

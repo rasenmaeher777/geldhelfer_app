@@ -65,7 +65,7 @@ export function parseDate(input: string, format: DateFormat): IsoDate | null {
     const r = /^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/.exec(s);
     if (!r) return null;
     d = Number(r[1]); m = Number(r[2]); y = Number(r[3]);
-    if (format === 'DD.MM.YY' || r[3]!.length === 2) {
+    if (format === 'DD.MM.YY') {
       if (r[3]!.length !== 2) return null;
       y = y + (y >= 70 ? 1900 : 2000);
     } else if (r[3]!.length !== 4) return null;

@@ -1,0 +1,21 @@
+Umsatzanzeige;Datei erstellt am: 05.12.2026 10:00
+;Letztes Update: aktuell
+
+IBAN;DE00 0000 0000 0000 0000 00
+Kontoname;Girokonto
+Bank;Beispielbank
+Kunde;Erika Mustermann
+Zeitraum;01.09.2026 - 30.11.2026
+Saldo;2.345,67;EUR
+
+Sortierung;Datum absteigend
+
+Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
+28.11.2026;28.11.2026;REWE Markt Musterstadt;Lastschrift;Einkauf Lebensmittel;2.345,67;EUR;-54,32;EUR
+27.11.2026;27.11.2026;Müller Bäckerei;Lastschrift;Brötchen;2.399,99;EUR;-4,50;EUR
+27.11.2026;27.11.2026;Arbeitgeber GmbH;Gutschrift;LOHN GEHALT 11/2026;2.404,49;EUR;2.850,00;EUR
+03.11.2026;03.11.2026;Hausverwaltung Beispiel;Dauerauftrag;MIETE November;-445,51;EUR;-950,00;EUR
+15.10.2026;15.10.2026;NETFLIX.COM;Lastschrift;Netflix Abo;504,49;EUR;-13,99;EUR
+03.10.2026;03.10.2026;Hausverwaltung Beispiel;Dauerauftrag;MIETE Oktober;518,48;EUR;-950,00;EUR
+15.09.2026;15.09.2026;NETFLIX.COM;Lastschrift;Netflix Abo;1.468,48;EUR;-13,99;EUR
+03.09.2026;03.09.2026;Hausverwaltung Beispiel;Dauerauftrag;MIETE September;1.482,47;EUR;-950,00;EUR

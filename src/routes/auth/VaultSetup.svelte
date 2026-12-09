@@ -9,7 +9,7 @@
   let confirm = $state('');
   let busy = $state(false);
   let error = $state('');
-  let created: CreatedVault | null = $state(null);
+  let created: CreatedVault | null = $state.raw(null);
   let noted = $state(false);
 
   const strength = $derived(passphraseStrength(pass));
