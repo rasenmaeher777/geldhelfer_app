@@ -83,9 +83,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: env(safe-area-inset-top) var(--s-2) 0 var(--s-4);
     min-height: calc(52px + env(safe-area-inset-top));
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.4) blur(12px);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    background: var(--bg); /* deckend – kein Verschwimmen unter der Statusleiste */
     border-bottom: 1px solid var(--border);
   }
 
