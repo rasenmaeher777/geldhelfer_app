@@ -1,0 +1,38 @@
+{
+  "name": "geldhelfer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run",
+    "icons": "pwa-assets-generator",
+    "market": "node scripts/fetch-market-data.mjs"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "chartjs-chart-sankey": "^0.25.0",
+    "firebase": "^13.4.0",
+    "papaparse": "^5.7.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.5.2",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}

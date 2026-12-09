@@ -1,0 +1,78 @@
+name: Marktdaten & Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # werktags 18:30 UTC
+    - cron: '30 18 * * 1-5'
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  market:
+    # Commits mit dem GITHUB_TOKEN lösen keine weiteren Workflows aus –
+    # daher holt dieser Workflow die Daten und deployt anschließend selbst.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Marktdaten abrufen
+        run: node scripts/fetch-market-data.mjs
+        env:
+          ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
+          WATCHLIST: ${{ secrets.WATCHLIST }}
+      - name: market.json committen (nur bei Änderung)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/market.json
+          git diff --cached --quiet || (git commit -m "Marktdaten aktualisieren" && git push)
+
+  build:
+    needs: market
+    if: always() && (needs.market.result == 'success' || needs.market.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v6
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+        env:
+          # Muss dem Repository-Namen entsprechen, z. B. /geldhelfer/ – bei <user>.github.io-Repos "/"
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

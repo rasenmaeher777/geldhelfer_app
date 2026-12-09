@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && uid in ['UID_BESITZER', 'UID_FREUND_1', 'UID_FREUND_2'];
+    }
+    match /users/{uid}/{document=**} {
+      allow read, write: if allowed(uid);
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
