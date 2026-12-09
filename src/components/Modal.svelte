@@ -31,6 +31,8 @@
   dialog {
     padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text);
     width: min(560px, calc(100vw - 32px)); max-height: min(88dvh, 900px);
+    /* Dialoge können in Überschriften stecken (Info-Buttons): Schrift zurücksetzen */
+    font: 400 1rem/1.5 var(--font); letter-spacing: normal; text-transform: none; text-align: left; font-style: normal; hyphens: manual;
   }
   dialog.wide { width: min(880px, calc(100vw - 32px)); }
   dialog::backdrop { background: var(--scrim); top: var(--top-cap); } /* Abdunkelung beginnt unterhalb der deckenden Top-Leiste */

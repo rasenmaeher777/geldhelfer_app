@@ -3,6 +3,8 @@
   import type { ParsedCsv } from '../../lib/csv/parser';
   import type { MappingOptions } from '../../lib/csv/importer';
   import { DATE_FORMATS } from '../../lib/dates';
+  import { NUMBER_FORMATS } from '../../lib/money';
+  import InfoTip from '../../components/InfoTip.svelte';
   import type { ColumnMapping } from '../../lib/types';
 
   let { parsed, opts = $bindable(), onnext, oncancel }:
@@ -58,7 +60,8 @@
   </section>
 
   <section class="card stack">
-    <h2>Spalten zuordnen</h2>
+    <h2>Spalten zuordnen<InfoTip id="zahlformat" /></h2>
+    <p class="muted m0">Die App hat die Spalten bereits erraten. Prüfe nur, ob „Datum“ und „Betrag“ stimmen – den Rest kannst du so lassen.</p>
     <div class="segmented" role="group" aria-label="Betragsspalten">
       <button aria-pressed={!split} onclick={() => toggleSplit(false)}>Eine Betragsspalte</button>
       <button aria-pressed={split} onclick={() => toggleSplit(true)}>Soll/Haben getrennt</button>
@@ -75,8 +78,8 @@
       <label class="field"><span>Datumsformat</span>
         <select bind:value={opts.dateFormat}>{#each DATE_FORMATS as d (d.value)}<option value={d.value}>{d.label}</option>{/each}</select>
       </label>
-      <label class="field"><span>Zahlformat</span>
-        <select bind:value={opts.numberFormat}><option value="de">1.234,56</option><option value="en">1,234.56</option></select>
+      <label class="field"><span>Zahlformat – wie stehen Beträge in der Datei?</span>
+        <select bind:value={opts.numberFormat}>{#each NUMBER_FORMATS as f (f.value)}<option value={f.value}>{f.label}</option>{/each}</select>
       </label>
     </div>
     <label class="check"><input type="checkbox" bind:checked={opts.invertSign} /> <span>Vorzeichen umkehren (Datei zeigt Ausgaben als positive Beträge)</span></label>

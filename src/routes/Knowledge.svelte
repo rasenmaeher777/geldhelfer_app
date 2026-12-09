@@ -1,27 +1,13 @@
 <script lang="ts">
   import TableScroll from '../components/TableScroll.svelte';
-  import PageHeader from '../components/PageHeader.svelte';
-  import Icon from '../components/Icon.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import BackLink from './settings/BackLink.svelte';
-  import { ARTICLES, CHECK_HINT, STAND, articleText, findArticle } from '../lib/knowledge/articles';
+  import Hub from './knowledge/Hub.svelte';
+  import Glossary from './knowledge/Glossary.svelte';
+  import { CHECK_HINT, STAND, findArticle } from '../lib/knowledge/articles';
   import { href, route } from '../lib/router.svelte';
 
-  let query = $state('');
-  const article = $derived(route.parts[1] ? findArticle(route.parts[1]) : undefined);
-
-  const norm = (s: string) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
-  const results = $derived.by(() => {
-    const q = norm(query.trim());
-    if (!q) return ARTICLES.map((a) => ({ a, snippet: a.summary }));
-    const terms = q.split(/\s+/);
-    return ARTICLES.filter((a) => terms.every((t) => norm(articleText(a)).includes(t))).map((a) => {
-      const text = articleText(a);
-      const idx = norm(text).indexOf(terms[0]!);
-      const snippet = idx >= 0 ? '…' + text.slice(Math.max(0, idx - 60), idx + 120) + '…' : a.summary;
-      return { a, snippet };
-    });
-  });
+  const article = $derived(route.parts[1] && route.parts[1] !== 'glossar' ? findArticle(route.parts[1]) : undefined);
 </script>
 
 {#if article}
@@ -60,25 +46,13 @@
     {/each}
     <div class="notice warn">{CHECK_HINT}</div>
   </article>
+{:else if route.parts[1] === 'glossar'}
+  <Glossary />
+{:else if route.parts[1]}
+  <BackLink to="/knowledge" label="Wissen" />
+  <div class="card"><EmptyState icon="search" title="Artikel nicht gefunden" text="Diesen Wissensartikel gibt es nicht (mehr)." /></div>
 {:else}
-  <PageHeader title="Wissen" subtitle="Allgemeine Erklärungen zu Geldanlage und Steuern – keine Anlageberatung." />
-  <label class="search"><span class="sr-only">Wissen durchsuchen</span>
-    <Icon name="search" size={18} />
-    <input type="search" bind:value={query} placeholder="Suche, z. B. Tagesgeld, Vorabpauschale, Zinstreppe" />
-  </label>
-  {#if !results.length}
-    <div class="card"><EmptyState icon="search" title="Nichts gefunden" text="Versuche einen anderen Begriff." /></div>
-  {:else}
-    <ul class="arts">
-      {#each results as { a, snippet } (a.id)}
-        <li><a class="card link" href={href(`/knowledge/${a.id}`)}>
-          <span class="grow"><strong>{a.title}</strong><small class="muted d-block">{snippet}</small></span>
-          <Icon name="chevron-right" />
-        </a></li>
-      {/each}
-    </ul>
-  {/if}
-  <p class="disclaimer">{STAND}. {CHECK_HINT}</p>
+  <Hub />
 {/if}
 
 <style>
@@ -97,11 +71,4 @@
   .form { container-type: inline-size; }
   @container (max-width: 300px) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: 6px; } }
   .notes { font-size: 0.88rem; color: var(--text-2); margin-top: var(--s-3) !important; }
-  .search { position: relative; display: block; margin-bottom: var(--s-4); }
-  .search :global(svg) { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
-  .search input { padding-left: 38px; }
-  .arts { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: grid; gap: var(--s-3); }
-  .link { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; }
-  .link:hover { border-color: var(--text-3); }
-  .d-block { display: block; }
 </style>

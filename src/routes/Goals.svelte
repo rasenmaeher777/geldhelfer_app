@@ -1,5 +1,7 @@
 <script lang="ts">
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
+  import PageIntro from '../components/PageIntro.svelte';
   import Amount from '../components/Amount.svelte';
   import Icon from '../components/Icon.svelte';
   import GoalEditor from './goals/GoalEditor.svelte';
@@ -23,9 +25,17 @@
   function edit(g: Goal | null) { editing = g; open = true; }
 </script>
 
-<PageHeader title="Sparziele" subtitle="Töpfe mit Ziel, Termin und benötigter Monatsrate.">
+<PageHeader title="Sparziele" eyebrow="Was plane ich?" info="sparziel" subtitle="Aus Wünschen werden Pläne: Wie viel musst du pro Monat zurücklegen?">
   {#snippet actions()}<button class="btn primary" onclick={() => edit(null)}><Icon name="plus" size={18} /> Sparziel</button>{/snippet}
 </PageHeader>
+
+<PageIntro id="goals" icon="target" tone="green" steps={[
+  'Zuerst den Notgroschen füllen (3–6 Monatsausgaben).',
+  'Dann Ziele für bekannte Ausgaben anlegen: Urlaub, Auto, Möbel …',
+  'Die App rechnet die nötige Monatsrate aus – richte dafür einen Dauerauftrag ein.',
+]}>
+  <p>Ein Sparziel ist ein Topf mit Betrag und Wunschtermin. Die Summe der Monatsraten sollte kleiner sein als das, was am Monatsende übrig bleibt.</p>
+</PageIntro>
 
 <div class="stack">
   <div class="notice" class:accent={check.ok} class:warn={!check.ok}>{check.message}</div>

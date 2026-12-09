@@ -74,7 +74,13 @@ export function headerSignature(headers: string[]): string {
   return headers.map(normHeader).join('|');
 }
 
+/**
+ * Rät das Zahlformat aus Beispielwerten. Enthält kein einziger Wert ein Komma oder einen Punkt
+ * (z. B. "-254", "150000"), stehen die Beträge sehr wahrscheinlich in Cent.
+ */
 export function detectNumberFormat(samples: string[]): NumberFormat {
+  const cleaned = samples.map((raw) => raw.replace(/[\s€A-Za-z"]/g, '')).filter((s) => /\d/.test(s));
+  if (cleaned.length >= 2 && cleaned.every((s) => /^[-+−]?\d+[-+]?$/.test(s))) return 'cents';
   let de = 0, en = 0;
   for (const raw of samples) {
     const s = raw.replace(/[\s€A-Za-z]/g, '');

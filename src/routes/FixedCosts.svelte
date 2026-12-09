@@ -1,6 +1,8 @@
 <script lang="ts">
   import TableScroll from '../components/TableScroll.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
+  import PageIntro from '../components/PageIntro.svelte';
   import Icon from '../components/Icon.svelte';
   import Amount from '../components/Amount.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -54,9 +56,17 @@
   }
 </script>
 
-<PageHeader title="Fixkosten & Verträge" subtitle="Wiederkehrende Ausgaben und Einnahmen, normalisiert auf den Monat.">
+<PageHeader title="Fixkosten & Verträge" eyebrow="Was plane ich?" info="fixkosten" subtitle="Alle regelmäßigen Zahlungen – Miete, Versicherungen, Abos, Gehalt – auf einen Blick.">
   {#snippet actions()}<button class="btn primary" onclick={() => edit(null)}><Icon name="plus" size={18} /> Eintrag</button>{/snippet}
 </PageHeader>
+
+<PageIntro id="fixed" icon="repeat" tone="accent" steps={[
+  'Nach einem Import schlägt die App erkannte regelmäßige Zahlungen vor – einfach bestätigen.',
+  'Fehlende Verträge (z. B. jährliche Versicherung) mit „Vertrag“ ergänzen.',
+  'Beträge werden auf den Monat umgerechnet: 120 € im Jahr = 10 € pro Monat.',
+]}>
+  <p>Fixkosten sind dein „Grundrauschen“: Sie fallen jeden Monat an, egal was du tust. Wer sie kennt, weiß, wie viel Geld schon verplant ist – und wo sich Kündigen oder Wechseln lohnt.</p>
+</PageIntro>
 
 <div class="stack">
   {#if db.suggestions.length}
@@ -81,8 +91,8 @@
   {/if}
 
   <section class="grid cols-2">
-    <div class="card"><div class="card-title">Fixkosten pro Monat</div><div class="kpi"><Amount cents={-sumExp} colored={false} /></div><div class="kpi-sub">{formatCents(sumExp * 12, { whole: true })} im Jahr</div></div>
-    <div class="card"><div class="card-title">Wiederkehrende Einnahmen pro Monat</div><div class="kpi"><Amount cents={sumInc} /></div><div class="kpi-sub">{formatCents(sumInc * 12, { whole: true })} im Jahr</div></div>
+    <div class="card red-top"><div class="card-title">Fixkosten pro Monat<InfoTip id="fixkosten" size="sm" /></div><div class="kpi"><Amount cents={-sumExp} colored={false} /></div><div class="kpi-sub">{formatCents(sumExp * 12, { whole: true })} im Jahr</div></div>
+    <div class="card green-top"><div class="card-title">Wiederkehrende Einnahmen pro Monat</div><div class="kpi"><Amount cents={sumInc} /></div><div class="kpi-sub">{formatCents(sumInc * 12, { whole: true })} im Jahr</div></div>
   </section>
 
   {#if !db.fixedCosts.length}

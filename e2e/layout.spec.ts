@@ -60,7 +60,7 @@ test('Tresor einrichten und entsperren: Formulare passen auf jede Breite', async
 
   await page.getByLabel('Ich habe den Wiederherstellungsschlüssel sicher notiert.').check();
   await page.getByRole('button', { name: 'Tresor anlegen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Übersicht' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Hallo!' })).toBeVisible({ timeout: 20_000 });
 
   // Sperren → Entsperren-Bildschirm
   await page.getByRole('button', { name: 'Sperren' }).filter({ visible: true }).click();

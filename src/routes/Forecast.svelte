@@ -2,6 +2,8 @@
   import TableScroll from '../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
+  import PageIntro from '../components/PageIntro.svelte';
   import Amount from '../components/Amount.svelte';
   import Chart, { type ChartTheme } from '../components/Chart.svelte';
   import EmptyState from '../components/EmptyState.svelte';
@@ -46,7 +48,11 @@
   }));
 </script>
 
-<PageHeader title="Prognose" subtitle="Vorausschau auf Basis deiner Fixkosten, wiederkehrenden Einnahmen und durchschnittlichen Ausgaben." />
+<PageHeader title="Prognose" eyebrow="Was plane ich?" info="prognose" subtitle="Was kommt in den nächsten Wochen und Monaten auf dein Konto zu?" />
+
+<PageIntro id="forecast" icon="trending" tone="accent">
+  <p>Die Prognose rechnet aus deinen <strong>Fixkosten</strong>, regelmäßigen <strong>Einnahmen</strong> und deinen <strong>durchschnittlichen Alltagsausgaben</strong> der letzten Monate voraus. So siehst du früh, ob das Konto am Monatsende reicht und in welchen Monaten große Jahreszahlungen anstehen. Je vollständiger deine Fixkosten, desto genauer die Prognose.</p>
+</PageIntro>
 
 {#if !giroAccounts(db).length && !db.fixedCosts.length}
   <div class="card"><EmptyState icon="trending" title="Noch keine Grundlage" text="Lege ein Girokonto mit Kontostand sowie deine Fixkosten und Einnahmen an.">
@@ -58,7 +64,7 @@
       <h2>Bis Monatsende ({formatMonth(currentMonth())})</h2>
       <div class="grid cols-3">
         <div><div class="card-title">Girokonten heute</div><div class="kpi"><Amount cents={me.startBalance} /></div></div>
-        <div><div class="card-title">Erwartet am Monatsende</div><div class="kpi"><Amount cents={me.endBalance} class={me.endBalance < 0 ? 'negative' : ''} /></div></div>
+        <div><div class="card-title">Erwartet am Monatsende<InfoTip id="monatsende" size="sm" /></div><div class="kpi"><Amount cents={me.endBalance} class={me.endBalance < 0 ? 'negative' : ''} /></div></div>
         <div class="stack-sm small">
           <div class="row between"><span class="muted">Noch fällige Einnahmen</span><Amount cents={me.pendingIncome} /></div>
           <div class="row between"><span class="muted">Noch fällige Fixkosten</span><Amount cents={me.pendingExpenses} /></div>

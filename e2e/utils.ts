@@ -3,10 +3,10 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 
 /** Alle Ansichten der App (Hash-Routen). */
 export const ROUTES = [
-  '/dashboard', '/transactions', '/import', '/fixed', '/budget', '/forecast', '/goals', '/living', '/plan', '/more',
+  '/dashboard', '/review', '/review?view=year', '/transactions', '/import', '/fixed', '/budget', '/forecast', '/goals', '/living', '/plan', '/more',
   '/wealth/accounts', '/wealth/depot', '/wealth/allocation', '/wealth/history',
   '/simulations/plan', '/simulations/withdrawal', '/simulations/emergency', '/simulations/interest', '/simulations/tax',
-  '/knowledge', '/knowledge/grundprinzipien', '/knowledge/anlageformen', '/knowledge/steuern',
+  '/knowledge', '/knowledge/glossar', '/knowledge/notgroschen', '/knowledge/grundprinzipien', '/knowledge/anlageformen', '/knowledge/steuern',
   '/settings', '/settings/categories', '/settings/rules', '/settings/profiles',
 ] as const;
 

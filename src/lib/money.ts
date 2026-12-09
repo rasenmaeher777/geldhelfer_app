@@ -1,6 +1,13 @@
 /** Geldbeträge werden durchgehend als ganze Cent (Integer) geführt. */
 export type Cents = number;
-export type NumberFormat = 'de' | 'en';
+/** de: 1.234,56 · en: 1,234.56 · cents: ganze Cent ohne Trennzeichen (-254 = −2,54 €) */
+export type NumberFormat = 'de' | 'en' | 'cents';
+
+export const NUMBER_FORMATS: { value: NumberFormat; label: string; example: string }[] = [
+  { value: 'de', label: 'Deutsch (1.234,56)', example: '-2,54' },
+  { value: 'en', label: 'Englisch (1,234.56)', example: '-2.54' },
+  { value: 'cents', label: 'Cent ohne Komma (-254 = −2,54 €)', example: '-254' },
+];
 
 /** Kaufmännisch runden (halb vom Nullpunkt weg), symmetrisch für negative Werte. */
 export function roundHalfAway(x: number): number {
@@ -44,6 +51,14 @@ export function parseAmount(input: string | null | undefined, format: NumberForm
   if (s.startsWith('-') || s.startsWith('−')) { negative = !negative; s = s.slice(1); }
   else if (s.startsWith('+')) { s = s.slice(1); }
   if (!s) return null;
+
+  if (format === 'cents') {
+    // Betrag steht in ganzen Cent: nur Ziffern erlaubt
+    if (!/^\d+$/.test(s)) return null;
+    const c = Number(s);
+    if (!Number.isSafeInteger(c)) return null;
+    return negative && c !== 0 ? -c : c;
+  }
 
   const dec = format === 'de' ? ',' : '.';
   const grp = format === 'de' ? '.' : ',';

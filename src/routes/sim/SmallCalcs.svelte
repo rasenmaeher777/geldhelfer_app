@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InfoTip from '../../components/InfoTip.svelte';
   import AmountInput from '../../components/AmountInput.svelte';
   import PercentInput from '../../components/PercentInput.svelte';
   import { allTx, db } from '../../lib/session.svelte';
@@ -58,7 +59,7 @@
     </div>
     <div class="grid cols-2">
       <div><div class="card-title">Endbetrag</div><div class="kpi">{formatCents(ci.end)}</div></div>
-      <div><div class="card-title">davon Zinsen</div><div class="kpi positive">{formatCents(ci.interest)}</div></div>
+      <div><div class="card-title">davon Zinsen</div><div class="kpi positive">{formatCents(ci.interest)}</div><InfoTip id="zinseszins" size="sm" /></div>
     </div>
     <p class="disclaimer">Monatliche Zinsgutschrift mit Zinseszins, gleichbleibender Zins angenommen, vor Steuern. Tagesgeldzinsen sind variabel.</p>
   </section>

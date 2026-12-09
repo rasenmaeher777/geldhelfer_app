@@ -1,6 +1,8 @@
 <script lang="ts">
   import TableScroll from '../components/TableScroll.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
+  import PageIntro from '../components/PageIntro.svelte';
   import Amount from '../components/Amount.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { allTx, db } from '../lib/session.svelte';
@@ -15,14 +17,18 @@
   const name = (id: string | null) => id === NO_CATEGORY_CONTRACT ? 'Verträge ohne Kategorie' : (categoryById(db, id)?.name ?? 'Unkategorisiert');
 </script>
 
-<PageHeader title="Lebenshaltungskosten" subtitle="So wird deine monatliche Lebenshaltung berechnet." />
+<PageHeader title="Lebenshaltungskosten" eyebrow="Was plane ich?" info="lebenshaltung" subtitle="Was kostet dein Leben im Durchschnitt pro Monat?" />
+
+<PageIntro id="living" icon="living" tone="accent">
+  <p>Die App bildet den <strong>Durchschnitt der letzten vollen Monate</strong>: Fixkosten (aus deinen Verträgen oder Buchungen) plus variable Ausgaben. Sparen und Umbuchungen zählen nicht. Daraus ergeben sich dein Notgroschen-Ziel und was jeden Monat übrig bleibt. Die Tabelle zeigt, welche Kategorie wie viel ausmacht – und ob sie gestiegen ist.</p>
+</PageIntro>
 
 <div class="stack">
   <section class="grid cols-3">
-    <div class="card accent-card"><div class="card-title">Lebenshaltung pro Monat</div><div class="kpi"><Amount cents={r.living} colored={false} /></div></div>
-    <div class="card"><div class="card-title">Fixkosten</div><div class="kpi"><Amount cents={r.fixedMonthly} colored={false} /></div>
+    <div class="card accent-card"><div class="card-title">Lebenshaltung pro Monat<InfoTip id="lebenshaltung" size="sm" /></div><div class="kpi"><Amount cents={r.living} colored={false} /></div></div>
+    <div class="card"><div class="card-title">Fixkosten<InfoTip id="fixkosten" size="sm" /></div><div class="kpi"><Amount cents={r.fixedMonthly} colored={false} /></div>
       <div class="kpi-sub">Verträge <Amount cents={r.fixedFromContracts} colored={false} />{#if r.fixedFromAverages} · Ø ohne Vertrag <Amount cents={r.fixedFromAverages} colored={false} />{/if}</div></div>
-    <div class="card"><div class="card-title">Variabel (Ø)</div><div class="kpi"><Amount cents={r.variableMonthly} colored={false} /></div></div>
+    <div class="card"><div class="card-title">Variabel (Ø)<InfoTip id="variabel" size="sm" /></div><div class="kpi"><Amount cents={r.variableMonthly} colored={false} /></div></div>
   </section>
 
   <div class="notice">

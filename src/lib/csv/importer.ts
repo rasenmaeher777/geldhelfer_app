@@ -16,6 +16,8 @@ export interface RawRow {
   line: number;
   date: IsoDate;
   amount: number;
+  /** Betrag so, wie er in der Datei steht (nur für die Kontrollanzeige im Import) */
+  amountRaw?: string;
   counterparty: string;
   purpose: string;
   balance: number | null;
@@ -35,11 +37,14 @@ export function extractRows(rows: string[][], opts: MappingOptions): { ok: RawRo
     const date = parseDate(dateRaw, opts.dateFormat);
     if (!date) { errors.push({ line, reason: 'Datum nicht lesbar' }); return; }
     let amount: number | null;
+    let amountRaw: string;
     if (m.amount != null) {
+      amountRaw = cell(row, m.amount);
       amount = parseAmount(cell(row, m.amount), opts.numberFormat);
     } else {
       const debitRaw = cell(row, m.debit);
       const creditRaw = cell(row, m.credit);
+      amountRaw = debitRaw ? `-${debitRaw.replace(/^-/, '')}` : creditRaw;
       const debit = debitRaw ? parseAmount(debitRaw, opts.numberFormat) : 0;
       const credit = creditRaw ? parseAmount(creditRaw, opts.numberFormat) : 0;
       amount = debit == null || credit == null ? null : Math.abs(credit) - Math.abs(debit);
@@ -51,6 +56,7 @@ export function extractRows(rows: string[][], opts: MappingOptions): { ok: RawRo
       line,
       date,
       amount,
+      amountRaw,
       counterparty: cell(row, m.counterparty),
       purpose: cell(row, m.purpose),
       balance: balRaw ? parseAmount(balRaw, opts.numberFormat) : null,
@@ -87,4 +93,24 @@ export function latestBalance(rows: RawRow[]): { date: IsoDate; cents: number } 
   const sameDay = withBal.filter((r) => r.date === maxDate);
   const pick = descending ? sameDay[0]! : sameDay[sameDay.length - 1]!;
   return { date: pick.date, cents: pick.balance! };
+}
+
+/**
+ * Findet bereits gespeicherte Buchungen, die vermutlich mit falschem Zahlformat importiert wurden
+ * (gleiches Konto und Datum, Betrag genau 100-fach). Gibt deren IDs zurück.
+ */
+export function findMisscaled(rows: RawRow[], existing: { id: string; date: IsoDate; amount: number }[]): string[] {
+  const pool = new Map<string, string[]>();
+  for (const t of existing) {
+    const k = `${t.date}|${t.amount}`;
+    const l = pool.get(k);
+    if (l) l.push(t.id); else pool.set(k, [t.id]);
+  }
+  const out: string[] = [];
+  for (const r of rows) {
+    if (r.amount === 0) continue;
+    const id = pool.get(`${r.date}|${r.amount * 100}`)?.shift();
+    if (id) out.push(id);
+  }
+  return out;
 }

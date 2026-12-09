@@ -154,6 +154,31 @@ const FORMS: InvestmentForm[] = [
 
 export const ARTICLES: Article[] = [
   {
+    id: 'notgroschen',
+    title: 'Der Notgroschen – dein finanzielles Sicherheitsnetz',
+    summary: 'Wie viel, wo und wie schnell? Die wichtigste Rücklage einfach erklärt.',
+    blocks: [
+      { type: 'p', text: 'Der Notgroschen ist Geld, das nur für echte Notfälle da ist: die Waschmaschine geht kaputt, das Auto muss in die Werkstatt, das Einkommen fällt eine Zeit lang weg. Ohne Reserve landest du in solchen Momenten schnell im teuren Dispo – oder musst Geldanlagen ausgerechnet dann verkaufen, wenn sie gerade wenig wert sind.' },
+      { type: 'h', text: 'Wie viel?' },
+      { type: 'list', items: [
+        'Faustregel: 3 bis 6 Monatsausgaben (deine Lebenshaltungskosten, nicht dein Einkommen).',
+        'Eher 6 Monate: Alleinverdiener, Kinder, unsicherer Job, Haus- oder Autobesitz.',
+        'Selbstständige: eher 6 bis 12 Monate.',
+        'Die App rechnet dein persönliches Ziel automatisch aus (Faktor in den Einstellungen).',
+      ] },
+      { type: 'h', text: 'Wo?' },
+      { type: 'p', text: 'Auf einem eigenen Tagesgeldkonto: sicher (Einlagensicherung bis 100.000 € pro Bank), täglich verfügbar und mit etwas Zinsen. Getrennt vom Girokonto, damit du ihn nicht aus Versehen im Alltag ausgibst. Nicht in Aktien oder Krypto – dort kann der Wert genau im Notfall gefallen sein.' },
+      { type: 'h', text: 'Wie baue ich ihn auf?' },
+      { type: 'list', items: [
+        'Einen Dauerauftrag direkt nach Gehaltseingang einrichten – so wird zuerst gespart, dann ausgegeben.',
+        'Startbetrag: was am Monatsende übrig bleibt (siehe Startseite). Schon 50 € pro Monat sind ein Anfang.',
+        'Unerwartetes Geld (Steuererstattung, Bonus) ganz oder teilweise in den Notgroschen.',
+        'Nach einer Entnahme: wieder auffüllen, bevor du für andere Ziele sparst.',
+      ] },
+      { type: 'note', text: 'Urlaub, neue Möbel oder ein Geschenk sind keine Notfälle – dafür lohnen sich eigene Sparziele.' },
+    ],
+  },
+  {
     id: 'anlageformen',
     title: 'Übersicht der Anlageformen',
     summary: 'Sicherheit, Verfügbarkeit, Ertrag und typischer Zweck – von Girokonto bis Aktien-ETF.',

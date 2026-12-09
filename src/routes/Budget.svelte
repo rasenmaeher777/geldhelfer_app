@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { ChartConfiguration } from 'chart.js';
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
+  import PageIntro from '../components/PageIntro.svelte';
   import MonthPicker from '../components/MonthPicker.svelte';
   import Amount from '../components/Amount.svelte';
   import Chart, { type ChartTheme } from '../components/Chart.svelte';
@@ -124,23 +126,32 @@
   const hasData = $derived(flows.income > 0 || flows.fixed + flows.variable + flows.saving > 0);
 </script>
 
-<PageHeader title="Budget">
+<PageHeader title="Budget" eyebrow="Was plane ich?" info="budget" subtitle="Lege fest, wie viel du pro Monat für was ausgeben willst – und sieh, wie viel davon schon weg ist.">
   {#snippet actions()}<MonthPicker bind:month />{/snippet}
 </PageHeader>
 
+<PageIntro id="budget" icon="budget" tone="accent" steps={[
+  'Oben den Monat wählen – auch vergangene Monate funktionieren.',
+  'Bei 3–5 großen Kategorien (z. B. Lebensmittel, Freizeit) ein Limit eintragen.',
+  'Im Laufe des Monats zeigen die Balken, wie viel noch übrig ist.',
+]}>
+  <p>Ein Budget ist ein Plan für dein Geld: Du entscheidest <strong>vorher</strong>, wie viel wofür da ist. Faustregel für den Anfang: Was du im Durchschnitt ausgibst, minus 10 %.</p>
+</PageIntro>
+
 <div class="stack">
   <section class="grid cols-3">
-    <div class="card"><div class="card-title">Einnahmen</div><div class="kpi"><Amount cents={flows.income} /></div></div>
-    <div class="card"><div class="card-title">Ausgaben (fix + variabel)</div><div class="kpi"><Amount cents={-(flows.fixed + flows.variable)} colored={false} /></div>
+    <div class="card green-top"><div class="card-title">Einnahmen</div><div class="kpi"><Amount cents={flows.income} /></div></div>
+    <div class="card red-top"><div class="card-title">Ausgaben (fix + variabel)<InfoTip id="variabel" size="sm" /></div><div class="kpi"><Amount cents={-(flows.fixed + flows.variable)} colored={false} /></div>
       <div class="kpi-sub">davon fix <Amount cents={flows.fixed} colored={false} />{#if flows.saving} · gespart <Amount cents={flows.saving} colored={false} />{/if}</div></div>
-    <div class="card"><div class="card-title">Sparquote</div>
+    <div class="card blue-top"><div class="card-title">Sparquote<InfoTip id="sparquote" size="sm" /></div>
       <div class="kpi">{formatPercent(rate)}</div>
       <div class="kpi-sub">{formatMonth(addMonths(month, -1))}: {formatPercent(prevRate)}</div>
     </div>
   </section>
 
   <section class="card stack">
-    <div class="row between"><h2>Limits je Kategorie</h2></div>
+    <div class="row between"><h2>Limits je Kategorie<InfoTip id="budget" /></h2></div>
+    <p class="muted m0">Trage bei den Kategorien, in denen du viel ausgibst, ein Monatslimit ein. Grün = im Rahmen, Orange = fast aufgebraucht, Rot = überschritten.</p>
     {#if !budgetRows.length}
       <p class="muted">Noch keine Limits oder Ausgaben in diesem Monat.</p>
     {/if}
@@ -176,7 +187,7 @@
 
   {#if hasData}
     <section class="grid cols-2">
-      <div class="card"><h2>Geldfluss</h2><Chart build={sankeyBuild} height={360} label="Sankey-Diagramm: Einnahmen zu Kategorie-Typen zu Kategorien für {formatMonth(month)}" /></div>
+      <div class="card"><h2>Geldfluss<InfoTip id="geldfluss" /></h2><Chart build={sankeyBuild} height={360} label="Sankey-Diagramm: Einnahmen zu Kategorie-Typen zu Kategorien für {formatMonth(month)}" /></div>
       <div class="card"><h2>Ausgaben nach Kategorie</h2><Chart build={donutBuild} height={360} label="Ausgaben nach Kategorie für {formatMonth(month)}" /></div>
     </section>
   {:else}

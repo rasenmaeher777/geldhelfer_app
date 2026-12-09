@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InfoTip from '../../components/InfoTip.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import Chart, { type ChartTheme } from '../../components/Chart.svelte';
@@ -73,12 +74,12 @@
   {/if}
 
   <section class="card stack">
-    <h2>Zielaufteilung</h2>
+    <h2>Zielaufteilung<InfoTip id="zielaufteilung" /></h2>
     <AllocationEditor />
   </section>
 
   <section class="card stack">
-    <h2>Rebalancing über die nächste Sparrate</h2>
+    <h2>Rebalancing über die nächste Sparrate<InfoTip id="rebalancing" /></h2>
     <p class="muted m0">Wie sollte die nächste Sparrate verteilt werden, um sich der Zielaufteilung zu nähern? Es werden nur Käufe vorgeschlagen.</p>
     <div class="narrow"><AmountInput id="rb-amt" label="Sparrate" bind:value={contribution} /></div>
     {#if result && contribution}

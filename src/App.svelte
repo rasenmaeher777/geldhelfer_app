@@ -14,6 +14,7 @@
   type Loader = () => Promise<{ default: Component }>;
   const ROUTES: Record<string, Loader> = {
     dashboard: () => import('./routes/Dashboard.svelte'),
+    review: () => import('./routes/Review.svelte'),
     transactions: () => import('./routes/Transactions.svelte'),
     import: () => import('./routes/Import.svelte'),
     fixed: () => import('./routes/FixedCosts.svelte'),

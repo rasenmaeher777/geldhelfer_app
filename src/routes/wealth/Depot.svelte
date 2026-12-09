@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InfoTip from '../../components/InfoTip.svelte';
   import Amount from '../../components/Amount.svelte';
   import EmptyState from '../../components/EmptyState.svelte';
   import Icon from '../../components/Icon.svelte';
@@ -31,7 +32,7 @@
       {#if withCost.length}<small class="muted">{formatPercent(gain / Math.max(1, withCost.reduce((s, r) => s + r.h.costBasisCents!, 0)))}</small>{/if}</div>
   </div>
   <div class="row between">
-    <h2 class="m0">Positionen</h2>
+    <h2 class="m0">Positionen<InfoTip id="etf" /></h2>
     <button class="btn primary" onclick={() => edit(null)}><Icon name="plus" size={18} /> Position</button>
   </div>
   {#if !rows.length}

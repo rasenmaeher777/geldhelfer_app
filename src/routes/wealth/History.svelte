@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InfoTip from '../../components/InfoTip.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import type { ChartConfiguration } from 'chart.js';
   import Chart, { type ChartTheme } from '../../components/Chart.svelte';
@@ -41,9 +42,9 @@
 
 <div class="stack">
   <div class="grid cols-3">
-    <div class="card"><div class="card-title">Nettovermögen heute</div><div class="kpi"><Amount cents={now.netWorth} colored={false} /></div></div>
+    <div class="card"><div class="card-title">Nettovermögen heute<InfoTip id="nettovermoegen" size="sm" /></div><div class="kpi"><Amount cents={now.netWorth} colored={false} /></div></div>
     <div class="card"><div class="card-title">Vermögen (Konten + Depot)</div><div class="kpi"><Amount cents={now.assets} colored={false} /></div><div class="kpi-sub">Depot <Amount cents={now.depot} colored={false} /></div></div>
-    <div class="card"><div class="card-title">Verbindlichkeiten</div><div class="kpi"><Amount cents={now.liabilities} colored={false} /></div></div>
+    <div class="card"><div class="card-title">Verbindlichkeiten<InfoTip id="verbindlichkeiten" size="sm" /></div><div class="kpi"><Amount cents={now.liabilities} colored={false} /></div></div>
   </div>
   {#if snaps.length < 2}
     <div class="card"><EmptyState icon="trending" title="Verlauf entsteht mit der Zeit" text="Beim ersten Öffnen jedes Monats wird automatisch ein Schnappschuss deines Nettovermögens gespeichert. Ab dem zweiten Monat siehst du hier den Verlauf." /></div>

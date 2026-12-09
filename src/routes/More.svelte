@@ -5,8 +5,8 @@
 
 <PageHeader title="Mehr" />
 <LinkGrid items={[
-  { path: '/import', label: 'CSV-Import', icon: 'upload', text: 'Kontoauszug lokal einlesen – die Datei verlässt nie dein Gerät' },
-  { path: '/knowledge', label: 'Wissen', icon: 'book', text: 'Anlageformen, Grundprinzipien, Steuern' },
+  { path: '/import', label: 'Kontoauszug importieren', icon: 'upload', text: 'CSV-Datei der Bank lokal einlesen' },
+  { path: '/transactions', label: 'Buchungen', icon: 'list', text: 'Alle Ein- und Ausgaben je Monat' },
+  { path: '/knowledge', label: 'Wissen', icon: 'book', text: 'Finanzwissen einfach erklärt' },
   { path: '/settings', label: 'Einstellungen', icon: 'settings', text: 'Tresor, Darstellung, Kategorien, Regeln, Backup' },
-  { path: '/living', label: 'Lebenshaltungskosten', icon: 'living', text: 'Herleitung je Kategorie' },
 ]} />

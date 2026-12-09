@@ -1,5 +1,6 @@
 <script lang="ts">
   import PageHeader from '../components/PageHeader.svelte';
+  import InfoTip from '../components/InfoTip.svelte';
   import MonthPicker from '../components/MonthPicker.svelte';
   import Icon from '../components/Icon.svelte';
   import Amount from '../components/Amount.svelte';
@@ -73,7 +74,7 @@
   function edit(t: Tx | null) { editing = t; editorOpen = true; }
 </script>
 
-<PageHeader title="Buchungen">
+<PageHeader title="Buchungen" eyebrow="Was ist passiert?" info="kategorie" subtitle="Alle Ein- und Ausgaben eines Monats – suchen, filtern und Kategorien korrigieren.">
   {#snippet actions()}
     <MonthPicker bind:month />
     <button class="btn primary" onclick={() => edit(null)}><Icon name="plus" size={18} /> Buchung</button>

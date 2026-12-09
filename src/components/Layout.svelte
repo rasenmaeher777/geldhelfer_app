@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import Logo from './Logo.svelte';
-  import { NAV, TABS } from '../lib/nav';
+  import { NAV_GROUPS, TABS } from '../lib/nav';
   import { href, route } from '../lib/router.svelte';
   import { app, lock, sync } from '../lib/session.svelte';
 
@@ -18,15 +18,20 @@
   <aside class="sidebar" aria-label="Hauptnavigation">
     <div class="brand"><Logo size={30} /><span>Geldhelfer</span></div>
     <nav>
-      <ul class="list">
-        {#each NAV as item (item.path)}
-          <li>
-            <a href={href(item.path)} class:active={active(item.path)} aria-current={active(item.path) ? 'page' : undefined}>
-              <Icon name={item.icon} /> <span>{item.label}</span>
-            </a>
-          </li>
-        {/each}
-      </ul>
+      {#each NAV_GROUPS as g (g.title)}
+        <div class="group">
+          <div class="gtitle"><span>{g.title}</span><small>{g.hint}</small></div>
+          <ul class="list">
+            {#each g.items as item (item.path)}
+              <li>
+                <a href={href(item.path)} class:active={active(item.path)} aria-current={active(item.path) ? 'page' : undefined}>
+                  <Icon name={item.icon} /> <span>{item.label}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/each}
     </nav>
     <div class="side-foot">
       <div class="sync" title={sync.error || 'Synchronisationsstatus'}>
@@ -35,7 +40,10 @@
         {:else if sync.pending > 0}<Icon name="cloud" size={16} /> Wird gespeichert …
         {:else}<Icon name="check" size={16} /> Verschlüsselt gespeichert{/if}
       </div>
-      <button class="btn block" onclick={lock}><Icon name="lock" size={18} /> Sperren</button>
+      <div class="foot-row">
+        <a class="btn small grow" href={href('/settings')} class:on={active('/settings')}><Icon name="settings" size={18} /> Einstellungen</a>
+        <button class="btn small icon" onclick={lock} aria-label="Sperren" title="Sperren"><Icon name="lock" size={18} /></button>
+      </div>
     </div>
   </aside>
 
@@ -44,6 +52,7 @@
     <div class="row">
       {#if !app.online}<span class="chip" title="Offline"><Icon name="cloud-off" size={14} /> Offline</span>
       {:else if sync.pending > 0}<span class="chip"><Icon name="cloud" size={14} /> Speichern</span>{/if}
+      <a class="btn ghost icon" href={href('/settings')} aria-label="Einstellungen"><Icon name="settings" /></a>
       <button class="btn ghost icon" onclick={lock} aria-label="Sperren"><Icon name="lock" /></button>
     </div>
   </header>
@@ -111,20 +120,26 @@
     .sidebar {
       display: flex; flex-direction: column; gap: var(--s-4);
       position: sticky; top: 0; height: 100dvh; overflow-y: auto;
-      padding: var(--s-5) var(--s-3);
+      padding: var(--s-5) var(--s-3) var(--s-4);
       border-right: 1px solid var(--border);
       background: var(--surface);
     }
     .sidebar .brand { padding: 0 var(--s-3) var(--s-3); font-size: 1.05rem; }
     .sidebar nav a {
       display: flex; align-items: center; gap: var(--s-3);
-      padding: 9px var(--s-3); border-radius: var(--radius-control);
+      padding: 7px var(--s-3); border-radius: var(--radius-control);
       color: var(--text-2); text-decoration: none; font-weight: 550; font-size: 0.95rem;
     }
     .sidebar nav a:hover { background: var(--surface-2); color: var(--text); }
     .sidebar nav a.active { background: var(--accent-soft); color: var(--text); }
     .sidebar nav a.active :global(svg) { color: var(--accent-strong); }
     .sidebar .list > li { border: 0; }
+    .group + .group { margin-top: var(--s-3); }
+    .gtitle { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 var(--s-3) 4px; }
+    .gtitle span { font-size: 0.72rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+    .gtitle small { font-size: 0.72rem; color: var(--text-3); font-style: italic; }
+    .foot-row { display: flex; gap: var(--s-2); }
+    .foot-row .on { background: var(--accent-soft); }
     .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: 0 var(--s-1); }
     .sync { display: flex; gap: 6px; align-items: center; font-size: 0.78rem; color: var(--text-3); }
     main { padding: var(--s-8) var(--s-8) var(--s-12); width: 100%; }

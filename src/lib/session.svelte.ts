@@ -6,7 +6,7 @@ import {
 } from './crypto/vault';
 import type { DerivedKeys } from './crypto/kdf';
 import type { MonthKey } from './dates';
-import { emptyData } from './store/defaults';
+import { emptyData, migrateCategoryColors } from './store/defaults';
 import { MemoryRemote, type RemoteStore } from './store/remote';
 import { Repository } from './store/repository';
 import { resetRoute } from './router.svelte';
@@ -171,6 +171,7 @@ async function open(keys: DerivedKeys): Promise<void> {
     const { data, isNew } = await repo.loadAll();
     assignData(data);
     if (isNew) track(repo.saveAll(data));
+    else if (migrateCategoryColors(db.categories)) save('categories');
     app.phase = 'unlocked';
     startAutoLock();
   } catch (e) {

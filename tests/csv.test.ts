@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeBytes, detectDelimiter, parseCsvBytes, parseCsvText } from '../src/lib/csv/parser';
 import { detectMapping, detectNumberFormat, guessDateFormat, headerSignature } from '../src/lib/csv/detect';
-import { categorize, counterpartyMessage, dedupeMessages, extractRows, latestBalance } from '../src/lib/csv/importer';
+import { categorize, counterpartyMessage, dedupeMessages, extractRows, findMisscaled, latestBalance } from '../src/lib/csv/importer';
 import { containsKeyword, matchRule } from '../src/lib/csv/rules';
 import { detectRecurring } from '../src/lib/csv/recurring';
 import { defaultRules } from '../src/lib/store/defaults';
@@ -168,5 +168,41 @@ describe('Duplikat- und Wiederkehr-Erkennung', () => {
     expect(s.find((x) => x.key === 'kfz')).toMatchObject({ interval: 12, dueMonth: 3 });
     expect(s.find((x) => x.key === 'q')).toMatchObject({ interval: 3, dueMonth: 1, dueDay: 15 });
     expect(s.find((x) => x.key === 'x')).toBeUndefined();
+  });
+});
+
+describe('Beträge in Cent (z. B. "-254" = −2,54 €)', () => {
+  it('parst ganze Cent-Werte', () => {
+    expect(parseAmount('-254', 'cents')).toBe(-254);
+    expect(parseAmount('254', 'cents')).toBe(254);
+    expect(parseAmount('150000', 'cents')).toBe(150000);
+    expect(parseAmount('254-', 'cents')).toBe(-254);
+    expect(parseAmount('2,54', 'cents')).toBeNull();
+  });
+  it('erkennt Cent-Dateien am fehlenden Komma', () => {
+    expect(detectNumberFormat(['-254', '-1999', '412345', ''])).toBe('cents');
+    expect(detectNumberFormat(['-2,54', '-19,99', '4.123,45'])).toBe('de');
+    expect(detectNumberFormat(['-2.54', '-19.99'])).toBe('en');
+    expect(detectNumberFormat(['-254'])).toBe('de'); // ein einzelner Wert reicht nicht
+  });
+  it('liest eine Cent-CSV durchgehend richtig', () => {
+    const p = parseCsvText('Buchungstag;Betrag;Verwendungszweck\n01.11.2026;-254;Bäcker\n02.11.2026;250000;Gehalt\n');
+    const m = detectMapping(p.headers);
+    const nf = detectNumberFormat(p.rows.map((r) => r[1]!));
+    expect(nf).toBe('cents');
+    const { ok } = extractRows(p.rows, { mapping: m, dateFormat: 'DD.MM.YYYY', numberFormat: nf, invertSign: false });
+    expect(ok.map((r) => r.amount)).toEqual([-254, 250000]);
+    expect(ok[0]!.amountRaw).toBe('-254');
+  });
+  it('findet früher 100-fach falsch importierte Buchungen', () => {
+    const p = parseCsvText('Buchungstag;Betrag\n01.11.2026;-254\n01.11.2026;-254\n03.11.2026;-1000\n');
+    const { ok } = extractRows(p.rows, { mapping: detectMapping(p.headers), dateFormat: 'DD.MM.YYYY', numberFormat: 'cents', invertSign: false });
+    const existing = [
+      { id: 'a', date: '2026-11-01', amount: -25400 },
+      { id: 'b', date: '2026-11-01', amount: -25400 },
+      { id: 'c', date: '2026-11-02', amount: -25400 }, // anderes Datum
+      { id: 'd', date: '2026-11-03', amount: -1000 }, // richtiger Betrag, nicht anfassen
+    ];
+    expect(findMisscaled(ok, existing)).toEqual(['a', 'b']);
   });
 });
