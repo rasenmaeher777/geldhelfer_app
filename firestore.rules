@@ -4,7 +4,7 @@ service cloud.firestore {
     function allowed(uid) {
       return request.auth != null
         && request.auth.uid == uid
-        && uid in ['UID_BESITZER', 'UID_FREUND_1', 'UID_FREUND_2'];
+        && uid in ['IQNPIClobiUc2IUaZHbwZBNXZkf1'];
     }
     match /users/{uid}/{document=**} {
       allow read, write: if allowed(uid);
